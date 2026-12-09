@@ -11,7 +11,7 @@ without waking the dragon. Concept: https://claude.ai/artifact/1Paadt2jJ2ssPNJiL
 | `art/` | Gemini art: `raw/` originals, `sprites/` cut sprites, `tools/` cutters |
 
 ## Rules in one screen
-* Board 6×9, y grows down; the hoard (dragon) is at the top.
+* 600 levels; board 6×9, y grows down; the hoard (dragon) is at the top.
 * Pieces: **belt** (has a direction, accepts items from any side but its front), **splitter** (takes from behind,
   sends items left/right in turn), **bridge** (two flows cross).
 * Every tick each item moves one cell. Stations: source, furnace (ore → ingot, may need coal), anvil, jeweler,
@@ -21,6 +21,6 @@ without waking the dragon. Concept: https://claude.ai/artifact/1Paadt2jJ2ssPNJiL
 * Stars: pieces ≤ par and no noise = 3★, ≤ par+2 = 2★, else 1★. `par` is the solver's minimum.
 
 ## Levels
-`cd tools/levelgen && python3 gen.py 300 && python3 expect.py` regenerates `levels.json` and the test expectations.
-Mechanics by level: 1 raw · 11 furnace · 31 anvil · 61 splitter · 91 coal · 121 bridge · 151 lava · 201 breath timer · 251 mixer.
+`cd tools/levelgen && python3 gen.py 600 && python3 expect.py` regenerates `levels.json` and the test expectations.
+Mechanics by level: 1 raw · 11 furnace · 31 anvil · 61 splitter · 91 coal · 121 bridge · 151 lava · 201 breath timer · 251 mixer · 301+ everything mixed.
 Saw-tooth: every 5th level is hard, every 10th is a boss order.

@@ -102,7 +102,7 @@ final class EconomyBotTests: XCTestCase {
             XCTAssertGreaterThan(last.goldSpent, last.goldEarned * 0.5, "\(prof.name): gold must be spent")
             // the dragon grows, but not all at once
             XCTAssertGreaterThanOrEqual(logs[0].stage, 1)
-            XCTAssertLessThan(logs[2].stage, 4, "\(prof.name): ancient dragon too early")
+            XCTAssertLessThan(logs[6].stage, 4, "\(prof.name): ancient dragon too early")
             XCTAssertGreaterThanOrEqual(last.stage, 3, "\(prof.name): dragon should be adult by day 60")
             // not drowning in gems
             XCTAssertLessThan(last.gems, 2500, "\(prof.name): gems pile up, add sinks or cut rewards")

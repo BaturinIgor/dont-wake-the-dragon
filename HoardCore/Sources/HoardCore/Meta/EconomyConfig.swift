@@ -24,7 +24,7 @@ public struct EconomyConfig: Codable, Sendable {
     public var maxWorkshopLevel = 40
 
     // dragon growth by lifetime hoard (gold ever earned)
-    public var dragonStages: [Double] = [0, 4_000, 60_000, 900_000]
+    public var dragonStages: [Double] = [0, 10_000, 2_500_000, 400_000_000]
 
     // prestige: runes = floor(sqrt(hoard / runeDivisor)) minus runes already earned
     public var runeDivisor = 250_000.0
@@ -33,7 +33,7 @@ public struct EconomyConfig: Codable, Sendable {
 
     // gems
     public var gemsPerBossChest = 5
-    public var gemsDailyLogin = [5, 5, 10, 5, 10, 15, 40]
+    public var gemsDailyLogin = [3, 3, 5, 3, 5, 8, 25]
     public var boosterPrices: [String: Int] = ["extraBelt": 25, "sleepPotion": 40, "hint": 15, "speedHour": 60]
 
     // chests: [gold multiplier of current level reward, gems, cards, boosters]

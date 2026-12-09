@@ -29,7 +29,11 @@ def tier(n):
     if n <= 150: return "bridge"
     if n <= 200: return "lava"
     if n <= 250: return "breath"
-    return "mixer"
+    if n <= 300: return "mixer"
+    # 301+: everything mixed, the boss levels are the hardest kinds
+    mix = ["anvil", "splitter", "coal", "bridge", "lava", "breath", "mixer", "splitter", "bridge", "coal"]
+    if n % 10 == 0: return ["mixer", "bridge", "splitter"][(n // 10) % 3]
+    return mix[(n * 7) % len(mix)]
 
 
 TIER_START = [1, 11, 31, 61, 91, 121, 151, 201, 251]
