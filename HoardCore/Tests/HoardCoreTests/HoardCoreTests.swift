@@ -168,3 +168,14 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Array(path.prefix(3)), [Cell(2, 4), Cell(2, 3), Cell(2, 2)])
     }
 }
+
+final class SuggestTests: XCTestCase {
+    func testSuggestContinuesFlowTowardHoard() {
+        let lv = LevelPack.level(1)!
+        let ses = PuzzleSession(level: lv)
+        // every solution piece of level 1 should be guessed right by the default direction
+        for p in lv.solution {
+            XCTAssertEqual(ses.suggestedDir(at: p.cell), p.dir, "cell \(p.cell)")
+        }
+    }
+}

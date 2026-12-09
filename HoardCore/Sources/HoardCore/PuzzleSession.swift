@@ -104,6 +104,46 @@ public final class PuzzleSession {
         return out
     }
 
+    /// direction a new piece on `c` should face: continue the flow that comes into the cell,
+    /// turning toward a neighbour that can take the item if there is one
+    public func suggestedDir(at c: Cell) -> Dir {
+        let s = Simulation(level: level, placements: placements)
+        let stations = level.stationMap
+        var incoming: Dir?
+        for d in Dir.allCases {
+            let back = c.moved(d.opposite)
+            if let st = stations[back], st.kind != .hoard, st.kind != .chest, st.kind != .portal, st.outDir == d {
+                incoming = d; break
+            }
+            if let p = s.piece(at: back), p.type != .splitter, s.exitDir(back, d) == d {
+                incoming = d; break
+            }
+        }
+        func score(_ d: Dir) -> Int {
+            let t = c.moved(d)
+            if let st = stations[t] { return st.kind == .source ? 0 : 3 }
+            if let p = s.piece(at: t) {
+                if p.type == .belt && p.dir == d.opposite { return 0 }
+                if p.type == .splitter && p.dir != d { return 0 }
+                return 2
+            }
+            return level.placeable(t) ? 1 : 0
+        }
+        let candidates: [Dir]
+        if let d = incoming {
+            candidates = [d, d.turnedLeft, d.turnedRight]
+        } else {
+            candidates = [.up, .right, .left, .down]
+        }
+        var best = candidates[0]
+        var bestScore = -1
+        for d in candidates {
+            let sc = score(d)
+            if sc > bestScore { best = d; bestScore = sc }
+        }
+        return best
+    }
+
     // MARK: running
 
     /// "Запуск": creates the simulation. Call `tick()` on a timer (or `runToEnd()`).
