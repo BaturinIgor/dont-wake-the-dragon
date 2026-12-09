@@ -42,8 +42,9 @@ struct LevelView: View {
                            onPrimary: { onNext(c.number + 1) }, onSecondary: { c.backToBuilding() })
             } else if case .lost(let why) = c.phase {
                 ResultCard(won: false, stars: 0, title: L10n.t(why == .dragonWoke ? "woke" : why == .outOfBreath ? "breath" : "orders"),
-                           primary: L10n.t("retry"), secondary: nil,
-                           onPrimary: { c.backToBuilding() }, onSecondary: {})
+                           primary: L10n.t("retry"),
+                           secondary: why == .dragonWoke ? "\(L10n.t("potion")) · \(GameStore.shared.meta.price("sleepPotion"))" : nil,
+                           onPrimary: { c.backToBuilding() }, onSecondary: { c.boosterSleepPotion() })
             }
         }
     }
@@ -74,6 +75,18 @@ struct LevelView: View {
                     Haptics.shared.selection()
                 }
             }
+            Button(action: { c.boosterExtraBelt() }) {
+                VStack(spacing: 2) {
+                    Image(systemName: "plus.circle.fill").font(.system(size: 24, weight: .bold)).foregroundColor(Color(Palette.good))
+                    Text(L10n.t("booster.extraBelt")).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(.white)
+                    Text("\(GameStore.shared.state.boosters["extraBelt"] ?? 0)").font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .foregroundColor(Color(Palette.gold))
+                }
+                .frame(width: 64, height: 70)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.35)))
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(c.phase != .building)
             Spacer()
             VStack(spacing: 0) {
                 HStack(spacing: 3) {

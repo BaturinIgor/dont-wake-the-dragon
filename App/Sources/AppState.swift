@@ -14,39 +14,6 @@ enum AppSettings {
     }
 }
 
-/// Puzzle progress. The full player state (hoard, workshops, albums, economy) comes with the meta step.
-@MainActor
-final class PuzzleProgress: ObservableObject {
-    static let shared = PuzzleProgress()
-
-    @Published private(set) var unlocked: Int
-    @Published private(set) var stars: [Int: Int]
-
-    private let d = UserDefaults.standard
-
-    init() {
-        unlocked = max(1, d.integer(forKey: "prog.unlocked"))
-        let raw = d.dictionary(forKey: "prog.stars") as? [String: Int] ?? [:]
-        stars = Dictionary(uniqueKeysWithValues: raw.compactMap { k, v in Int(k).map { ($0, v) } })
-    }
-
-    var totalStars: Int { stars.values.reduce(0, +) }
-
-    /// next level to play (the Play button)
-    var current: Int { min(unlocked, LevelPack.count) }
-
-    func complete(level n: Int, stars s: Int) {
-        stars[n] = max(stars[n] ?? 0, s)
-        if n >= unlocked { unlocked = min(n + 1, LevelPack.count) }
-        d.set(unlocked, forKey: "prog.unlocked")
-        d.set(Dictionary(uniqueKeysWithValues: stars.map { (String($0.key), $0.value) }), forKey: "prog.stars")
-    }
-
-    #if DEBUG
-    func debugUnlockAll() { unlocked = LevelPack.count; d.set(unlocked, forKey: "prog.unlocked") }
-    #endif
-}
-
 /// Tiny two-language table until the 20-language string catalog is added (as in «Жуки»).
 enum L10n {
     private static let ru = Locale.preferredLanguages.first?.hasPrefix("ru") ?? false
@@ -82,5 +49,46 @@ enum L10n {
         "par": ("Pieces for 3 stars", "Кусков на 3 звезды"),
         "speed": ("Speed", "Скорость"),
         "potion": ("Sleep potion", "Сонное зелье"),
+        "cave": ("Cave", "Пещера"),
+        "album": ("Album", "Альбом"),
+        "daily": ("Daily", "Ежедневно"),
+        "collect": ("Collect", "Забрать"),
+        "collect2": ("x2 for a video", "x2 за ролик"),
+        "upgrade": ("Upgrade", "Улучшить"),
+        "locked.at": ("Opens at level", "Откроется на уровне"),
+        "perhour": ("/h", "/ч"),
+        "ws.mine": ("Mine", "Рудник"),
+        "ws.smelter": ("Smelter", "Плавильня"),
+        "ws.forge": ("Forge", "Кузня"),
+        "ws.jewelry": ("Jewelry", "Ювелирная"),
+        "ws.treasury": ("Treasury", "Сокровищница"),
+        "dragon.1": ("Baby dragon", "Дракончик"),
+        "dragon.2": ("Young dragon", "Юный дракон"),
+        "dragon.3": ("Adult dragon", "Взрослый дракон"),
+        "dragon.4": ("Ancient dragon", "Древний дракон"),
+        "prestige": ("Great Melt", "Великая переплавка"),
+        "prestige.info": ("Melt the cave down: workshops back to level 1, runes stay forever (+10% income each).", "Переплавить пещеру: цеха вернутся на 1 уровень, руны останутся навсегда (+10% дохода каждая)."),
+        "runes": ("Runes", "Руны"),
+        "login": ("Daily gift", "Подарок дня"),
+        "claim": ("Claim", "Забрать"),
+        "quests": ("Tasks", "Задания"),
+        "ladder": ("Video ladder", "Лесенка роликов"),
+        "watch": ("Watch a video", "Смотреть ролик"),
+        "q.winLevels": ("Win levels", "Пройди уровни"),
+        "q.threeStars": ("Get 3 stars", "Получи 3 звезды"),
+        "q.collectCave": ("Collect the cave", "Собери золото в пещере"),
+        "q.upgradeWorkshop": ("Upgrade workshops", "Улучши цеха"),
+        "q.openChest": ("Open a chest", "Открой сундук"),
+        "q.watchAd": ("Watch videos", "Посмотри ролики"),
+        "reward": ("Reward!", "Награда!"),
+        "ok": ("Great!", "Отлично!"),
+        "nolives": ("No lives left", "Жизни кончились"),
+        "refill": ("Refill", "Восполнить"),
+        "wait": ("Next life in", "Следующая жизнь через"),
+        "album.done": ("Album complete!", "Альбом собран!"),
+        "sparkles": ("Sparkles", "Блёстки"),
+        "booster.extraBelt": ("+1 belt", "+1 лента"),
+        "booster.sleepPotion": ("Sleep potion", "Сонное зелье"),
+        "booster.hint": ("Hint", "Подсказка"),
     ]
 }

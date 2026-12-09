@@ -86,6 +86,9 @@ final class LevelController: ObservableObject {
 
     func hint() {
         guard phase == .building, let h = session.hint() else { return }
+        if hintsUsed > 0 || level.id > 10 {
+            guard GameStore.shared.useBooster("hint") else { Haptics.shared.warning(); return }
+        }
         hintsUsed += 1
         scene.showHint(h.0, h.1)
         Haptics.shared.soft()
@@ -132,9 +135,10 @@ final class LevelController: ObservableObject {
         phase = session.phase
         switch phase {
         case .won(let stars):
-            PuzzleProgress.shared.complete(level: number, stars: stars)
+            GameStore.shared.levelWon(number, stars: stars)
             Haptics.shared.success()
         case .lost:
+            if !session.sleepPotion { GameStore.shared.levelLost(number) }
             Haptics.shared.error()
         default: break
         }
@@ -154,4 +158,21 @@ final class LevelController: ObservableObject {
     }
 
     func stop() { backToBuilding() }
+
+    // MARK: boosters (gems or owned)
+
+    func boosterExtraBelt() {
+        guard phase == .building, GameStore.shared.useBooster("extraBelt") else { Haptics.shared.warning(); return }
+        session.grant(.belt)
+        Haptics.shared.success()
+        boardChanged()
+    }
+
+    /// after the dragon woke: keep the board, the dragon sleeps through the next run
+    func boosterSleepPotion() {
+        guard GameStore.shared.useBooster("sleepPotion") else { Haptics.shared.warning(); return }
+        backToBuilding()
+        session.sleepPotion = true
+        Haptics.shared.success()
+    }
 }
