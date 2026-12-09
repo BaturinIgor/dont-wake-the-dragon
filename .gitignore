@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+__pycache__/
+*.pyc
+# Firebase config comes from a CI secret
+**/GoogleService-Info.plist
+App/Resources/Secrets/*
+!App/Resources/Secrets/README.txt

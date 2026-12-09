@@ -1,0 +1,28 @@
+# Puzzle core: `swift test` for HoardCore on every push (fast, no Xcode project, no secrets).
+name: Core tests
+
+on:
+  push:
+    paths: ["HoardCore/**", ".github/workflows/core.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"; swift --version
+      - name: swift test
+        working-directory: HoardCore
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/core-test.log"
+      - name: Keep log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-${{ github.run_number }}
+          path: ${{ runner.temp }}/core-test.log
+          retention-days: 7
