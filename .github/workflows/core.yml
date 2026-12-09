@@ -1,4 +1,5 @@
-# Puzzle core: `swift test` for HoardCore on every push (fast, no Xcode project, no secrets).
+# Puzzle core: `swift test` for HoardCore on every push. Runs on Linux (HoardCore is pure Foundation):
+# Linux runners start at once, the Mac runner is kept for the app build.
 name: Core tests
 
 on:
@@ -8,14 +9,11 @@ on:
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: ubuntu-latest
+    container: swift:6.1
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Select newest Xcode 26
-        run: |
-          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
-          sudo xcode-select -s "$XC"; swift --version
       - name: swift test
         working-directory: HoardCore
         run: swift test 2>&1 | tee "$RUNNER_TEMP/core-test.log"
