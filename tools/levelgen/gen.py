@@ -317,9 +317,14 @@ def make_level(n, seed):
         lv = Level(lvd)
         if Sim(lv, {}).run().won():
             continue
-        par, sol, capped = Solver(lv, max_nodes=250000).solve()
-        if par is None or capped:
+        par, sol, capped = Solver(lv, max_nodes=80000).solve()
+        if par is None and not capped:
             continue
+        if capped:
+            # search too big: the removed pieces are a known solution, so par is at most that
+            known = {c: full[c] for c in removed}
+            if par is None or par > len(known):
+                par, sol = len(known), known
         lvd["par"] = par
         lvd["solution"] = [{"x": x, "y": y, "t": t, "dir": d} for (x, y), (t, d) in sorted(sol.items())]
         lvd["id"] = n
