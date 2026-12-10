@@ -174,17 +174,16 @@ private struct HomeContent: View {
     }
 }
 
-/// The dragon on its hoard (the hoard art already has the dragon in it, one picture per stage).
+/// The dragon asleep on its gold (the dragon masters include the gold pile).
 struct HoardPreview: View {
     let stage: Int
     @State private var breathe = false
 
     var body: some View {
         Group {
-            if let pile = SpriteBank.shared.image("st_hoard_\(max(1, min(4, stage)))", group: "stations") {
-                Image(uiImage: pile).resizable().scaledToFit()
-            } else if let img = SpriteBank.shared.image("dragon_\(stage)_master", group: "dragon") {
+            if let img = SpriteBank.shared.image("dragon_\(stage)_master", group: "dragon") {
                 Image(uiImage: img).resizable().scaledToFit()
+                    .scaleEffect([0.80, 0.88, 0.94, 1.0][max(0, min(3, stage - 1))], anchor: .bottom)
             }
         }
         .scaleEffect(breathe ? 1.03 : 0.98, anchor: .bottom)
