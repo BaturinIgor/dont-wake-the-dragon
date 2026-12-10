@@ -1,0 +1,219 @@
+[    0s]
+FAIL HTTP Error 404: Not Found
+[    0s]
+FAIL HTTP Error 404: Not Found
+[    0s]
+skip license a_journey_awaits 'CC-BY-SA 3.0'
+[    1s]
+FAIL HTTP Error 404: Not Found
+[    1s]
+FAIL HTTP Error 404: Not Found
+[    1s]
+FAIL HTTP Error 404: Not Found
+[    1s]
+FAIL HTTP Error 404: Not Found
+[    2s]
+FAIL HTTP Error 404: Not Found
+[    2s]
+FAIL HTTP Error 404: Not Found
+[    2s]
+ok cave_theme https://opengameart.org/sites/default/files/cave%20themeb4.ogg
+ok cave_theme https://opengameart.org/sites/default/files/audio_preview/cave%20themeb4.ogg.mp3
+[   14s]
+skip license dark_cave 'CC-BY-SA 3.0'
+[   15s]
+FAIL HTTP Error 404: Not Found
+[   15s]
+ok happy_adventure_loop https://opengameart.org/sites/default/files/audio_preview/happy_adveture_0.mp3.ogg
+ok happy_adventure_loop https://opengameart.org/sites/default/files/happy_adveture_0.mp3
+ok happy_adventure_loop https://opengameart.org/sites/default/files/happy_adveture.mp3
+[   16s]
+ok rpg_piano_music https://opengameart.org/sites/default/files/audio_preview/preview_42.mp3.ogg
+ok rpg_piano_music https://opengameart.org/sites/default/files/preview_42.mp3
+skip big https://opengameart.org/sites/default/files/mushra_-_rpg_piano_music.zip 101130418
+[  221s]
+ok pleasant_creek https://opengameart.org/sites/default/files/audio_preview/Pleasant%20Creek.mp3.ogg
+ok pleasant_creek https://opengameart.org/sites/default/files/Pleasant%20Creek.mp3
+ok pleasant_creek https://opengameart.org/sites/default/files/Pleasant%20Creek%20Pack.zip
+[  271s]
+ok won_orchestral_winning_jingle https://opengameart.org/sites/default/files/Won%21.ogg
+ok won_orchestral_winning_jingle https://opengameart.org/sites/default/files/audio_preview/Won%21.ogg.mp3
+[  272s]
+FAIL HTTP Error 404: Not Found
+[  272s]
+FAIL HTTP Error 404: Not Found
+[  272s]
+ok level_up_sound_effects https://opengameart.org/sites/default/files/preview_2.ogg
+ok level_up_sound_effects https://opengameart.org/sites/default/files/audio_preview/preview_2.ogg.mp3
+ok level_up_sound_effects https://opengameart.org/sites/default/files/Level%20Up%21.zip
+[  275s]
+ok 50_rpg_sound_effects https://opengameart.org/sites/default/files/rpgPreview.ogg
+ok 50_rpg_sound_effects https://opengameart.org/sites/default/files/audio_preview/rpgPreview.ogg.mp3
+ok 50_rpg_sound_effects https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip
+[  276s]
+ok inventory_sound_effects https://opengameart.org/sites/default/files/audio_preview/montageAudio-20120408%40143359.mp3.ogg
+ok inventory_sound_effects https://opengameart.org/sites/default/files/montageAudio-20120408%40143359.mp3
+ok inventory_sound_effects https://opengameart.org/sites/default/files/inventory_sound_effects.zip
+[  277s]
+ok coin_sounds https://opengameart.org/sites/default/files/coinsounds011015.ogg
+ok coin_sounds https://opengameart.org/sites/default/files/audio_preview/coinsounds011015.ogg.mp3
+ok coin_sounds https://opengameart.org/sites/default/files/coinsounds011015_0.ogg
+[  278s]
+FAIL HTTP Error 404: Not Found
+[  278s]
+ok monster_sound_effects_pack https://opengameart.org/sites/default/files/audio_preview/monster1.mp3.ogg
+ok monster_sound_effects_pack https://opengameart.org/sites/default/files/monster1.mp3
+ok monster_sound_effects_pack https://opengameart.org/sites/default/files/monster_sfx_pack.zip
+[  279s]
+FAIL HTTP Error 404: Not Found
+[  279s]
+FAIL HTTP Error 404: Not Found
+[  279s]
+search tavern ['/content/faq', '/content/medieval-the-old-tower-inn', '/content/medieval-the-bards-tale']
+skip license s_faq ''
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/audio_preview/The_Old_Tower_Inn_1.mp3.ogg
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/The_Old_Tower_Inn_1.mp3
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/The_Old_Tower_Inn.mp3
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/Loop_The_Old_Tower_Inn.wav
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/audio_preview/The_Bards_Tale_1.mp3.ogg
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale_1.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/Loop_The_Bards_Tale.wav
+[  338s]
+search medieval ['/content/faq', '/content/medieval-the-old-tower-inn', '/content/medieval-the-bards-tale']
+skip license s_faq ''
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/audio_preview/The_Old_Tower_Inn_1.mp3.ogg
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/The_Old_Tower_Inn_1.mp3
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/The_Old_Tower_Inn.mp3
+ok s_medieval-the-old-tower-inn https://opengameart.org/sites/default/files/Loop_The_Old_Tower_Inn.wav
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/audio_preview/The_Bards_Tale_1.mp3.ogg
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale_1.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/Loop_The_Bards_Tale.wav
+[  393s]
+search fantasy ['/content/faq', '/content/battle-theme-a', '/content/town-theme-rpg']
+skip license s_faq ''
+ok s_battle-theme-a https://opengameart.org/sites/default/files/audio_preview/battleThemeA_0.mp3.ogg
+ok s_battle-theme-a https://opengameart.org/sites/default/files/battleThemeA_0.mp3
+ok s_battle-theme-a https://opengameart.org/sites/default/files/battleThemeA.mp3
+ok s_town-theme-rpg https://opengameart.org/sites/default/files/audio_preview/TownTheme_0.mp3.ogg
+ok s_town-theme-rpg https://opengameart.org/sites/default/files/TownTheme_0.mp3
+ok s_town-theme-rpg https://opengameart.org/sites/default/files/TownTheme.mp3
+[  409s]
+search cave ['/content/faq', '/content/crystal-cave-song18', '/content/cyberpunk-moonlight-sonata']
+skip license s_faq ''
+ok s_crystal-cave-song18 https://opengameart.org/sites/default/files/audio_preview/song18.mp3.ogg
+ok s_crystal-cave-song18 https://opengameart.org/sites/default/files/song18.mp3
+ok s_crystal-cave-song18 https://opengameart.org/sites/default/files/song18_0.mp3
+ok s_cyberpunk-moonlight-sonata https://opengameart.org/sites/default/files/audio_preview/Cyberpunk%20Moonlight%20Sonata%20v2_0.mp3.ogg
+ok s_cyberpunk-moonlight-sonata https://opengameart.org/sites/default/files/Cyberpunk%20Moonlight%20Sonata%20v2_0.mp3
+ok s_cyberpunk-moonlight-sonata https://opengameart.org/sites/default/files/Cyberpunk%20Moonlight%20Sonata_0.mp3
+ok s_cyberpunk-moonlight-sonata https://opengameart.org/sites/default/files/Cyberpunk%20Moonlight%20Sonata%20v2.mp3
+[  421s]
+search lute ['/content/faq', '/content/medieval-the-bards-tale', '/content/medieval-minstrel-dance']
+skip license s_faq ''
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/audio_preview/The_Bards_Tale_1.mp3.ogg
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale_1.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/The_Bards_Tale.mp3
+ok s_medieval-the-bards-tale https://opengameart.org/sites/default/files/Loop_The_Bards_Tale.wav
+ok s_medieval-minstrel-dance https://opengameart.org/sites/default/files/audio_preview/Minstrel_Dance.mp3.ogg
+ok s_medieval-minstrel-dance https://opengameart.org/sites/default/files/Minstrel_Dance.mp3
+ok s_medieval-minstrel-dance https://opengameart.org/sites/default/files/Minstrel_Dance_0.mp3
+ok s_medieval-minstrel-dance https://opengameart.org/sites/default/files/Loop_Minstrel_Dance_0.wav
+[  509s]
+search celtic ['/content/faq', '/content/greyarms', '/content/determined-to-fly']
+skip license s_faq ''
+ok s_greyarms https://opengameart.org/sites/default/files/greyarms-medievil.ogg
+ok s_greyarms https://opengameart.org/sites/default/files/audio_preview/greyarms-medievil.ogg.mp3
+ok s_greyarms https://opengameart.org/sites/default/files/greyarms-medievil_0.ogg
+ok s_determined-to-fly https://opengameart.org/sites/default/files/audio_preview/climax.mp3.ogg
+ok s_determined-to-fly https://opengameart.org/sites/default/files/climax.mp3
+[  516s]
+search dragon ['/content/faq', '/content/ghost-monster-voice-moaning-growling', '/content/random-sfx']
+skip license s_faq ''
+ok s_ghost-monster-voice-moaning-growling https://opengameart.org/sites/default/files/audio_preview/montageAudio-20121011%40003831.mp3.ogg
+ok s_ghost-monster-voice-moaning-growling https://opengameart.org/sites/default/files/montageAudio-20121011%40003831.mp3
+ok s_ghost-monster-voice-moaning-growling https://opengameart.org/sites/default/files/qubodup-GhostMoans.zip
+ok s_random-sfx https://opengameart.org/sites/default/files/audio_preview/all_0.mp3.ogg
+ok s_random-sfx https://opengameart.org/sites/default/files/all_0.mp3
+ok s_random-sfx https://opengameart.org/sites/default/files/SFX.zip
+[  536s]
+search snore ['/content/faq', '/content/80-cc0-creature-sfx', '/content/80-cc0-creture-sfx-2']
+skip license s_faq ''
+ok s_80-cc0-creature-sfx https://opengameart.org/sites/default/files/creatures_sfx_prev_0.ogg
+ok s_80-cc0-creature-sfx https://opengameart.org/sites/default/files/audio_preview/creatures_sfx_prev_0.ogg.mp3
+ok s_80-cc0-creature-sfx https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip
+ok s_80-cc0-creture-sfx-2 https://opengameart.org/sites/default/files/crea2_prev.ogg
+ok s_80-cc0-creture-sfx-2 https://opengameart.org/sites/default/files/audio_preview/crea2_prev.ogg.mp3
+ok s_80-cc0-creture-sfx-2 https://opengameart.org/sites/default/files/80-CC0-creature-sfx-2.zip
+[  544s]
+search anvil ['/content/faq', '/content/blacksmiths-hammer', '/content/hammer-on-anvil']
+skip license s_faq ''
+ok s_blacksmiths-hammer https://opengameart.org/sites/default/files/audio_preview/blacksmithhammer.mp3.ogg
+ok s_blacksmiths-hammer https://opengameart.org/sites/default/files/blacksmithhammer.mp3
+ok s_blacksmiths-hammer https://opengameart.org/sites/default/files/blacksmithhammer_0.mp3
+ok s_hammer-on-anvil https://opengameart.org/sites/default/files/forger.ogg
+ok s_hammer-on-anvil https://opengameart.org/sites/default/files/audio_preview/forger.ogg.mp3
+ok s_hammer-on-anvil https://opengameart.org/sites/default/files/forger_0.ogg
+[  545s]
+search forge ['/content/faq']
+skip license s_faq ''
+[  545s]
+search coin ['/content/faq', '/content/rpg-sound-pack', '/content/50-rpg-sound-effects']
+skip license s_faq ''
+ok s_rpg-sound-pack https://opengameart.org/sites/default/files/audio_preview/montageAudio-20120206%40223055.mp3.ogg
+ok s_rpg-sound-pack https://opengameart.org/sites/default/files/montageAudio-20120206%40223055.mp3
+ok s_rpg-sound-pack https://opengameart.org/sites/default/files/rpg_sound_pack.zip
+ok s_50-rpg-sound-effects https://opengameart.org/sites/default/files/rpgPreview.ogg
+ok s_50-rpg-sound-effects https://opengameart.org/sites/default/files/audio_preview/rpgPreview.ogg.mp3
+ok s_50-rpg-sound-effects https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip
+[  571s]
+search conveyor ['/content/faq']
+skip license s_faq ''
+[  571s]
+search gears ['/content/faq']
+skip license s_faq ''
+[  572s]
+search treasure ['/content/faq', '/content/various-sound-effects-0', '/content/dragon-like-narration-20']
+skip license s_faq ''
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/audio_preview/preview2_0.mp3.ogg
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/preview2_0.mp3
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/bangs.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/beep1.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/big_amber.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/break_stone.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/bup.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/cannonball_tap.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/click_1.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/crush.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/death_2.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/dull_explosion.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/fall_0.wav
+ok s_various-sound-effects-0 https://opengameart.org/sites/default/files/get_important_item.wav
+ok s_dragon-like-narration-20 https://opengameart.org/sites/default/files/audio_preview/DragonNarration2.mp3.ogg
+ok s_dragon-like-narration-20 https://opengameart.org/sites/default/files/DragonNarration2.mp3
+ok s_dragon-like-narration-20 https://opengameart.org/sites/default/files/DragonNarration2_0.mp3
+[  579s]
+search lava ['/content/faq']
+skip license s_faq ''
+[  579s]
+search fire ['/content/faq', '/content/voiceover-pack-40-lines', '/content/80-cc0-rpg-sfx']
+skip license s_faq ''
+ok s_voiceover-pack-40-lines https://opengameart.org/sites/default/files/Preview%20%28Female%29.ogg
+ok s_voiceover-pack-40-lines https://opengameart.org/sites/default/files/audio_preview/Preview%20%28Female%29.ogg.mp3
+ok s_voiceover-pack-40-lines https://opengameart.org/sites/default/files/Preview%20%28Male%29.ogg
+ok s_voiceover-pack-40-lines https://opengameart.org/sites/default/files/audio_preview/Preview%20%28Male%29.ogg.mp3
+ok s_voiceover-pack-40-lines https://opengameart.org/sites/default/files/Voiceover%20Pack.zip
+ok s_80-cc0-rpg-sfx https://opengameart.org/sites/default/files/rpg_sfx_prev_0.ogg
+ok s_80-cc0-rpg-sfx https://opengameart.org/sites/default/files/audio_preview/rpg_sfx_prev_0.ogg.mp3
+ok s_80-cc0-rpg-sfx https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip
+[  586s]
+ok gh Calinou/kenney-interface-sounds
+[  586s]
+ok gh Calinou/kenney-ui-audio
+[  587s]
+fail gh Calinou/kenney-impact-sounds
+[  587s]
+fail gh Calinou/kenney-music-jingles
+[  587s]
+fail gh Calinou/kenney-rpg-audio
