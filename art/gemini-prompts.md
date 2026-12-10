@@ -1883,3 +1883,34 @@ Single game building sprite for a top-down factory puzzle game, centered, fillin
 BUILDING: a heavy iron anvil on a thick tree-stump base, a big hammer leaning against it, a glowing orange-hot ingot lying on the anvil, a small water bucket beside it.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
 ```
+
+### 32a. Фон: Вулкан, переделка (новый чат + прикрепи bg_cave.png)
+Сохрани как: `bg_volcano.png` (старый уйдёт в _старое)
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, same pixel style, outline thickness and camera angle as the attached cave background. No text, no letters, no watermark, no frame.
+Vertical 9:16 background for a top-down mobile puzzle game, same layout as the attached image: the central 70% is an empty plain floor area with no objects, decoration only along the edges. But the LOOK must be completely different from the attached cave: this is the INSIDE OF AN ACTIVE VOLCANO.
+Floor: dark black-red basalt hexagon columns seen from above, thin glowing orange cracks between them.
+Edges: wide bright rivers of flowing lava along the left and right sides, a glowing volcano crater opening at the top with red sky and rising sparks, black obsidian spikes, ash piles, small fire geysers, smoke wisps.
+Colors: black, deep red, bright orange and yellow lava glow. No grey cave stone, no gold coins, no crystals.
+No characters, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 41a. Открытый золотой сундук, переделка (новый чат + прикрепи ui_chests.png)
+Сохрани как: `chest_gold_open.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the golden chests in the attached sheet. No text, no letters, no watermark, no frame.
+Single sprite: the golden chest from the attached sheet, OPEN, full of gold coins and gems, with a warm golden glow inside the lid. NO light rays or beams, no sparkles outside the chest, no glow on the background. Centered, filling about 70% of the image, 1024x1024.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 39a. Значок уведомления и бейджи (новый чат + прикрепи ui_kit.png)
+Сохрани как: `ui_badges.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached UI kit. No text, no letters, no watermark, no frame.
+Sprite sheet of 4 game UI badges in a 2x2 grid, each badge BIG and filling most of its cell, 1024x1024: 1) round red notification dot with a thick dark outline and a white shine highlight; 2) round red badge with an empty white center circle (for a number); 3) golden star badge; 4) green round badge with a white check mark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
