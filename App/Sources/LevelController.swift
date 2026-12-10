@@ -16,6 +16,9 @@ final class LevelController: ObservableObject {
     @Published private(set) var revision = 0          // bumps when the board changes (HUD counters)
     @Published var fast = false
     @Published private(set) var hintsUsed = 0
+    /// tutorial coach text key for the first levels (nil = no coach)
+    @Published private(set) var guide: String?
+    var tutorial: Bool { number <= 3 }
 
     private var runTask: Task<Void, Never>?
 
@@ -31,6 +34,7 @@ final class LevelController: ObservableObject {
         scene.onDrag = { [weak self] a, b in self?.drag(a, b) }
         scene.sync(placed: [:])
         if let first = availableTypes.first { selected = first }
+        updateGuide()
     }
 
     var level: Level { session.level }
@@ -101,6 +105,27 @@ final class LevelController: ObservableObject {
         for st in level.stations where st.kind == .source { path += session.previewPath(from: st.cell) }
         scene.showPreview(path)
         revision += 1
+        updateGuide()
+    }
+
+    /// Levels 1–3 lead by the hand: the next solution cell glows with a ghost piece, the right piece is
+    /// selected, the coach says what to do; once the board is right it points at Start.
+    private func updateGuide() {
+        guard tutorial, phase == .building else { scene.showGuide(nil); guide = nil; return }
+        if let (c, p) = session.hint() {
+            scene.showGuide((c, p))
+            if session.placements[c] == nil {
+                if session.available(p.type) > 0 { selected = p.type }
+                guide = number == 1 && session.placements.isEmpty ? "tut.first" : "tut.place"
+            } else if session.placements[c]?.type == p.type {
+                guide = "tut.rotate"
+            } else {
+                guide = "tut.wrong"
+            }
+        } else {
+            scene.showGuide(nil)
+            guide = "tut.run"
+        }
     }
 
     // MARK: running
@@ -109,6 +134,8 @@ final class LevelController: ObservableObject {
         guard phase == .building else { return }
         session.start()
         phase = .running
+        guide = nil
+        scene.showGuide(nil)
         noise = 0
         delivered = [:]
         scene.showPreview([])

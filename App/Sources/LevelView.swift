@@ -2,7 +2,7 @@ import SwiftUI
 import SpriteKit
 import HoardCore
 
-/// One puzzle level: orders and the dragon on top, the board in the middle, pieces and Start at the bottom.
+/// One puzzle level. Everything sits in one adaptive column (UIScale), so it fits every iPhone and iPad.
 struct LevelView: View {
     @StateObject private var c: LevelController
     let onExit: () -> Void
@@ -14,177 +14,257 @@ struct LevelView: View {
         self.onNext = onNext
     }
 
+    /// screenshots / previews: show a prepared controller
+    init(controller: LevelController) {
+        _c = StateObject(wrappedValue: controller)
+        self.onExit = {}
+        self.onNext = { _ in }
+    }
+
     var body: some View {
         ZStack {
-            CaveBackground()
-            VStack(spacing: 10) {
-                topBar
-                DragonMeter(noise: c.noise, running: c.phase == .running)
-                OrdersRow(orders: c.level.orders, delivered: c.delivered)
-                SpriteView(scene: c.scene, options: [.allowsTransparency])
-                    .aspectRatio(CGFloat(c.level.w) / CGFloat(c.level.h), contentMode: .fit)
-                    .padding(.horizontal, 10)
-                if c.number <= 2 && c.phase == .building {
-                    Text(L10n.t(c.number == 1 ? "tip.place" : "tip.remove"))
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
-                }
-                Spacer(minLength: 0)
-                tray
-                actionRow
-            }
-            .padding(.vertical, 8)
+            AdaptiveScreen(background: "bg_cave", dim: 0.25) { LevelContent(c: c, onExit: onExit) }
             if case .won(let stars) = c.phase {
-                ResultCard(won: true, stars: stars, title: L10n.t("won"),
-                           primary: L10n.t("next"), secondary: L10n.t("retry"),
-                           onPrimary: { onNext(c.number + 1) }, onSecondary: { c.backToBuilding() })
+                Popup {
+                    ResultCard(won: true, stars: stars, title: L10n.t("won"), subtitle: L10n.level(c.number),
+                               primary: L10n.t("next"), secondary: L10n.t("retry"),
+                               onPrimary: { onNext(c.number + 1) }, onSecondary: { c.backToBuilding() }, onHome: { c.stop(); onExit() })
+                }
             } else if case .lost(let why) = c.phase {
-                ResultCard(won: false, stars: 0, title: L10n.t(why == .dragonWoke ? "woke" : why == .outOfBreath ? "breath" : "orders"),
-                           primary: L10n.t("retry"),
-                           secondary: why == .dragonWoke ? "\(L10n.t("potion")) · \(GameStore.shared.meta.price("sleepPotion"))" : nil,
-                           onPrimary: { c.backToBuilding() }, onSecondary: { c.boosterSleepPotion() })
+                Popup {
+                    ResultCard(won: false, stars: 0, title: L10n.t("lost.title"),
+                               subtitle: L10n.t(why == .dragonWoke ? "woke" : why == .outOfBreath ? "breath" : "orders"),
+                               primary: L10n.t("retry"),
+                               secondary: why == .dragonWoke ? "\(L10n.t("potion")) · \(GameStore.shared.meta.price("sleepPotion"))" : nil,
+                               onPrimary: { c.backToBuilding() }, onSecondary: { c.boosterSleepPotion() }, onHome: { c.stop(); onExit() })
+                }
             }
         }
+    }
+}
+
+private struct LevelContent: View {
+    @ObservedObject var c: LevelController
+    let onExit: () -> Void
+    @Environment(\.ui) private var ui
+    @State private var pulse = false
+
+    var body: some View {
+        VStack(spacing: ui.s(ui.compactHeight ? 5 : 9)) {
+            topBar
+            hud
+            board
+            if let g = c.guide, c.phase == .building { CoachBubble(text: L10n.t(g)).transition(.opacity) }
+            tray
+            actionRow
+        }
+        .padding(.horizontal, ui.s(10))
+        .padding(.vertical, ui.s(4))
+        .animation(.easeInOut(duration: 0.2), value: c.guide)
     }
 
     private var topBar: some View {
-        HStack {
-            RoundIconButton(system: "chevron.left") { c.stop(); onExit() }
-            Spacer()
-            VStack(spacing: 2) {
-                Text(L10n.level(c.number)).font(.system(size: 22, weight: .heavy, design: .rounded)).foregroundColor(.white)
+        HStack(spacing: ui.s(10)) {
+            RoundArtButton(sf: "chevron.left", size: 48) { c.stop(); onExit() }
+            VStack(spacing: 0) {
+                GameText(L10n.level(c.number), size: 22, color: Color(Palette.gold))
                 if c.level.boss {
-                    Text(L10n.t("boss")).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(Color(Palette.danger))
+                    GameText(L10n.t("boss"), size: 13, color: Color(Palette.danger))
                 } else if LevelPack.difficulty(c.number) == .hard {
-                    Text(L10n.t("hard")).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(.orange)
+                    GameText(L10n.t("hard"), size: 13, color: .orange)
                 }
             }
-            Spacer()
-            RoundIconButton(system: c.fast ? "hare.fill" : "tortoise.fill") { c.fast.toggle() }
+            .frame(maxWidth: .infinity, minHeight: ui.s(48))
+            .background(KitBackground(art: .wood))
+            RoundArtButton(sf: "bolt.fill", size: 48) { c.fast.toggle() }
+                .overlay(alignment: .bottomTrailing) {
+                    GameText(c.fast ? "x2" : "x1", size: 12, color: c.fast ? Color(Palette.gold) : .white)
+                }
         }
-        .padding(.horizontal, 14)
+    }
+
+    private var hud: some View {
+        HStack(spacing: ui.s(10)) {
+            DragonMeter(noise: c.noise, running: c.phase == .running)
+            Spacer(minLength: 0)
+            OrdersRow(orders: c.level.orders, delivered: c.delivered)
+        }
+        .kitPanel(.stone, padding: 10)
+    }
+
+    private var board: some View {
+        SpriteView(scene: c.scene, options: [.allowsTransparency])
+            .aspectRatio(CGFloat(c.level.w) / CGFloat(c.level.h), contentMode: .fit)
+            .padding(ui.s(8))
+            .background(KitBackground(art: .frame))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .layoutPriority(-1)
     }
 
     private var tray: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: ui.s(8)) {
             ForEach(c.availableTypes, id: \.self) { t in
                 PieceButton(type: t, count: c.count(t), selected: c.selected == t, enabled: c.phase == .building) {
                     c.selected = t
                     Haptics.shared.selection()
                 }
             }
-            Button(action: { c.boosterExtraBelt() }) {
-                VStack(spacing: 2) {
-                    GameIcon(sf: "plus.circle.fill", size: 24).foregroundColor(Color(Palette.good))
-                    Text(L10n.t("booster.extraBelt")).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(.white)
-                    Text("\(GameStore.shared.state.boosters["extraBelt"] ?? 0)").font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .foregroundColor(Color(Palette.gold))
+            BoosterButton(icon: "icon_add_belt", title: L10n.t("booster.extraBelt"),
+                          count: GameStore.shared.state.boosters["extraBelt"] ?? 0) { c.boosterExtraBelt() }
+                .disabled(c.phase != .building)
+            Spacer(minLength: 0)
+            VStack(spacing: ui.s(2)) {
+                HStack(spacing: ui.s(1)) {
+                    ForEach(0..<3, id: \.self) { _ in UIPic(name: "icon_star", fallback: "star.fill").frame(width: ui.s(16), height: ui.s(16)) }
                 }
-                .frame(width: 64, height: 70)
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.35)))
-            }
-            .buttonStyle(PressableStyle())
-            .disabled(c.phase != .building)
-            Spacer()
-            VStack(spacing: 0) {
-                HStack(spacing: 3) {
-                    ForEach(0..<3, id: \.self) { _ in
-                        GameIcon(sf: "star.fill", size: 11).foregroundColor(Color(Palette.gold))
-                    }
-                }
-                Text("≤ \(c.level.par)").font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundColor(.white)
+                GameText("≤ \(c.level.par)", size: 18)
             }
             .accessibilityLabel(L10n.t("par"))
         }
-        .padding(.horizontal, 16)
+        .kitPanel(.stone, padding: 8)
         .id(c.revision)
     }
 
     private var actionRow: some View {
-        HStack(spacing: 12) {
-            RoundIconButton(system: "arrow.uturn.backward") { c.undo() }.disabled(c.phase != .building)
-            RoundIconButton(system: "lightbulb.fill") { c.hint() }.disabled(c.phase != .building)
+        HStack(spacing: ui.s(10)) {
+            RoundArtButton(sf: "arrow.uturn.backward") { c.undo() }.disabled(c.phase != .building)
+            RoundArtButton(sf: "lightbulb.fill") { c.hint() }.disabled(c.phase != .building)
             if c.phase == .running {
-                BigButton(title: L10n.t("stop"), color: Color(Palette.danger)) { c.stop() }
+                ArtButton(title: L10n.t("stop"), art: .red, height: 58) { c.stop() }
             } else {
-                BigButton(title: L10n.t("run"), color: Color(Palette.good)) { c.run() }
+                ArtButton(title: L10n.t("run"), art: .green, icon: "icon_play", height: 58) { c.run() }
                     .disabled(c.phase != .building)
+                    .scaleEffect(c.guide == "tut.run" && pulse ? 1.06 : 1)
+                    .animation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true), value: pulse)
+                    .onAppear { pulse = true }
             }
         }
-        .padding(.horizontal, 16)
     }
 }
 
 // MARK: - pieces of UI
 
+/// Full-bleed background picture, clipped to the screen so it never widens the layout.
 struct CaveBackground: View {
+    var name: String = "bg_cave"
+    var dim: Double = 0
+
     var body: some View {
-        if let img = SpriteBank.shared.image("bg_cave", group: "bg") {
-            Image(uiImage: img).resizable().scaledToFill().ignoresSafeArea()
-        } else {
-            LinearGradient(colors: [Color(red: 0.16, green: 0.10, blue: 0.09), Color(red: 0.07, green: 0.05, blue: 0.06)],
-                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+        GeometryReader { g in
+            ZStack {
+                if let img = SpriteBank.shared.image(name, group: "bg") {
+                    Image(uiImage: img).resizable().scaledToFill()
+                        .frame(width: g.size.width, height: g.size.height)
+                        .clipped()
+                } else {
+                    LinearGradient(colors: [Color(red: 0.16, green: 0.10, blue: 0.09), Color(red: 0.07, green: 0.05, blue: 0.06)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                if dim > 0 { Color.black.opacity(dim) }
+            }
         }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 
-/// Sleeping dragon and the waking meter (three eyes). Sprites replace the symbols when the art arrives.
+/// Dimmed full screen with a centred adaptive card.
+struct Popup<Content: View>: View {
+    var onDismiss: (() -> Void)? = nil
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.62).ignoresSafeArea()
+                .onTapGesture { onDismiss?() }
+            GeometryReader { g in
+                let ui = UIScale.from(g.size)
+                content()
+                    .frame(width: min(ui.width - ui.s(36), ui.s(420)))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .environment(\.ui, ui)
+            }
+        }
+        .transition(.opacity)
+    }
+}
+
+/// Coach line for the first levels: the foreman imp says what to do next.
+struct CoachBubble: View {
+    let text: String
+    @Environment(\.ui) private var ui
+    var body: some View {
+        HStack(spacing: ui.s(8)) {
+            if let img = SpriteBank.shared.image("imp_foreman_master", group: "imps") {
+                Image(uiImage: img).resizable().scaledToFit().frame(width: ui.s(46), height: ui.s(46))
+            }
+            Text(text)
+                .font(.game(ui.s(15), .bold))
+                .foregroundColor(Color(red: 0.30, green: 0.18, blue: 0.08))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .kitPanel(.parchment, padding: 10)
+    }
+}
+
+/// Sleeping dragon and the waking meter (eyes).
 struct DragonMeter: View {
     let noise: Int
     let running: Bool
     @State private var breathe = false
+    @Environment(\.ui) private var ui
 
     var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                if let img = SpriteBank.shared.image(noise >= 2 ? "dragon_1_peek" : "dragon_1_master", group: "dragon") {
+        HStack(spacing: ui.s(8)) {
+            Group {
+                if let img = SpriteBank.shared.image("dragon_1_master", group: "dragon") {
                     Image(uiImage: img).resizable().scaledToFit()
+                        .colorMultiply(noise >= 2 ? Color(red: 1, green: 0.75, blue: 0.7) : .white)
                 } else {
-                    Image(systemName: noise >= 2 ? "eye.fill" : "moon.zzz.fill")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundColor(noise >= 2 ? Color(Palette.danger) : Color(Palette.gold))
+                    GameIcon(sf: "moon.zzz.fill", size: ui.s(26))
                 }
             }
-            .frame(width: 64, height: 52)
-            .scaleEffect(breathe ? 1.06 : 0.97)
+            .frame(width: ui.s(58), height: ui.s(50))
+            .scaleEffect(breathe ? 1.05 : 0.97, anchor: .bottom)
             .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: breathe)
             .onAppear { breathe = true }
-            HStack(spacing: 8) {
+            HStack(spacing: ui.s(5)) {
                 ForEach(0..<Rules.wakeLimit, id: \.self) { i in
-                    Circle()
-                        .fill(i < noise ? Color(Palette.danger) : Color.white.opacity(0.15))
-                        .frame(width: 16, height: 16)
-                        .overlay(Circle().stroke(Color.black.opacity(0.5), lineWidth: 2))
-                        .scaleEffect(i < noise ? 1.2 : 1)
+                    let on = i < noise
+                    Capsule()
+                        .fill(on ? Color(Palette.danger) : Color.black.opacity(0.55))
+                        .frame(width: ui.s(18), height: ui.s(10))
+                        .overlay(Capsule().stroke(on ? Color.orange : Color.white.opacity(0.25), lineWidth: 1.5))
+                        .shadow(color: on ? Color.red : .clear, radius: 4)
+                        .scaleEffect(on ? 1.15 : 1)
                         .animation(.spring(response: 0.25, dampingFraction: 0.5), value: noise)
                 }
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 6)
-        .background(Capsule().fill(Color.black.opacity(0.35)))
     }
 }
 
 struct OrdersRow: View {
     let orders: [String: Int]
     let delivered: [String: Int]
+    @Environment(\.ui) private var ui
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: ui.s(6)) {
             ForEach(orders.keys.sorted(), id: \.self) { k in
                 let have = delivered[k] ?? 0
                 let need = orders[k] ?? 0
-                HStack(spacing: 6) {
-                    ItemIcon(id: k).frame(width: 34, height: 34)
-                    Text("\(min(have, need))/\(need)")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundColor(have >= need ? Color(Palette.good) : .white)
+                VStack(spacing: 0) {
+                    ItemIcon(id: k).frame(width: ui.s(34), height: ui.s(34))
+                    GameText("\(min(have, need))/\(need)", size: 14, color: have >= need ? Color(Palette.good) : .white)
                         .monospacedDigit()
                 }
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Capsule().fill(Color.black.opacity(0.35)))
+                .frame(minWidth: ui.s(48))
+                .padding(.vertical, ui.s(3))
+                .background(KitBackground(art: .plate))
+                .overlay(alignment: .topTrailing) {
+                    if have >= need { UIPic(name: "badge_check", fallback: "checkmark.circle.fill").frame(width: ui.s(18), height: ui.s(18)) }
+                }
             }
         }
     }
@@ -207,37 +287,22 @@ struct PieceButton: View {
     let selected: Bool
     let enabled: Bool
     let action: () -> Void
-
-    var symbol: String {
-        switch type {
-        case .belt: return "arrow.up"
-        case .splitter: return "arrow.triangle.branch"
-        case .bridge: return "plus"
-        }
-    }
+    @Environment(\.ui) private var ui
 
     var body: some View {
         Button(action: action) {
-            ZStack(alignment: .topTrailing) {
-                VStack(spacing: 2) {
-                    if let img = SpriteBank.shared.image(type == .belt ? "belt_straight" : "belt_" + type.rawValue, group: "belts") {
-                        Image(uiImage: img).resizable().scaledToFit().frame(width: 40, height: 40)
-                    } else {
-                        GameIcon(sf: symbol, size: 26).foregroundColor(Color(Palette.arrow))
-                            .frame(width: 40, height: 40)
-                    }
-                    Text(L10n.t(type.rawValue)).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(.white)
+            VStack(spacing: 0) {
+                if let img = SpriteBank.shared.image(type == .belt ? "belt_straight" : "belt_" + type.rawValue, group: "belts") {
+                    Image(uiImage: img).resizable().scaledToFit().frame(width: ui.s(38), height: ui.s(38))
                 }
-                .frame(width: 74, height: 70)
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color(Palette.beltPlaced)))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(selected ? Color(Palette.gold) : Color.black.opacity(0.4), lineWidth: selected ? 4 : 2))
-                Text("\(count)")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                    .frame(minWidth: 26, minHeight: 26)
-                    .background(Circle().fill(count > 0 ? Color(Palette.danger) : Color.gray))
-                    .offset(x: 8, y: -8)
+                GameText(L10n.t(type.rawValue), size: 11)
             }
+            .frame(width: ui.s(70), height: ui.s(64))
+            .background(KitBackground(art: selected ? .gold : .woodPressed))
+            .overlay(alignment: .topTrailing) {
+                NoticeBadge(text: "\(count)").offset(x: ui.s(6), y: ui.s(-6)).saturation(count > 0 ? 1 : 0)
+            }
+            .scaleEffect(selected ? 1.05 : 1)
         }
         .buttonStyle(PressableStyle())
         .disabled(!enabled || count == 0)
@@ -245,34 +310,23 @@ struct PieceButton: View {
     }
 }
 
-struct RoundIconButton: View {
-    let system: String
+struct BoosterButton: View {
+    let icon: String
+    let title: String
+    let count: Int
     let action: () -> Void
+    @Environment(\.ui) private var ui
     var body: some View {
         Button(action: { Haptics.shared.tap(); action() }) {
-            GameIcon(sf: system, size: 20)
-                .foregroundColor(.white)
-                .frame(width: 52, height: 52)
-                .background(Circle().fill(Color.black.opacity(0.4)))
-                .overlay(Circle().stroke(Color.white.opacity(0.15), lineWidth: 2))
-        }
-        .buttonStyle(PressableStyle())
-    }
-}
-
-struct BigButton: View {
-    let title: String
-    let color: Color
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 2)
-                .frame(maxWidth: .infinity, minHeight: 58)
-                .background(RoundedRectangle(cornerRadius: 20).fill(color))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.black.opacity(0.35), lineWidth: 3))
+            VStack(spacing: 0) {
+                UIPic(name: icon, fallback: "plus.circle.fill").frame(width: ui.s(34), height: ui.s(34))
+                GameText(title, size: 11)
+            }
+            .frame(width: ui.s(64), height: ui.s(64))
+            .background(KitBackground(art: .woodPressed))
+            .overlay(alignment: .topTrailing) {
+                NoticeBadge(text: count > 0 ? "\(count)" : "+").offset(x: ui.s(6), y: ui.s(-6))
+            }
         }
         .buttonStyle(PressableStyle())
     }
@@ -286,48 +340,63 @@ struct PressableStyle: ButtonStyle {
     }
 }
 
+/// Win / lose card: parchment, real star and chest art, no system symbols.
 struct ResultCard: View {
     let won: Bool
     let stars: Int
     let title: String
+    let subtitle: String
     let primary: String
     let secondary: String?
     let onPrimary: () -> Void
     let onSecondary: () -> Void
+    let onHome: () -> Void
     @State private var shown = 0
+    @State private var glow = false
+    @Environment(\.ui) private var ui
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.55).ignoresSafeArea()
-            VStack(spacing: 18) {
-                Text(title).font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                if won {
-                    HStack(spacing: 10) {
-                        ForEach(0..<3, id: \.self) { i in
-                            Image(systemName: "star.fill")
-                                .font(.system(size: i == 1 ? 54 : 44, weight: .black))
-                                .foregroundColor(i < stars && i < shown ? Color(Palette.gold) : Color.white.opacity(0.18))
-                                .scaleEffect(i < shown ? 1 : 0.4)
-                                .animation(.spring(response: 0.3, dampingFraction: 0.45), value: shown)
-                        }
+        VStack(spacing: ui.s(12)) {
+            GameText(title, size: 30, color: won ? Color(Palette.gold) : Color(Palette.danger))
+            Text(subtitle).font(.game(ui.s(16), .bold)).foregroundColor(Color(red: 0.30, green: 0.18, blue: 0.08))
+                .multilineTextAlignment(.center)
+            if won {
+                HStack(alignment: .bottom, spacing: ui.s(4)) {
+                    ForEach(0..<3, id: \.self) { i in
+                        UIPic(name: "icon_star", fallback: "star.fill")
+                            .frame(width: ui.s(i == 1 ? 76 : 60), height: ui.s(i == 1 ? 76 : 60))
+                            .saturation(i < stars && i < shown ? 1 : 0)
+                            .opacity(i < stars && i < shown ? 1 : 0.35)
+                            .scaleEffect(i < shown ? 1 : 0.4)
+                            .offset(y: i == 1 ? ui.s(-10) : 0)
+                            .animation(.spring(response: 0.3, dampingFraction: 0.45), value: shown)
                     }
                 }
-                BigButton(title: primary, color: Color(won ? Palette.good : Palette.danger), action: onPrimary)
-                if let s = secondary {
-                    Button(s, action: onSecondary).font(.system(size: 17, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.8))
+                ZStack {
+                    Circle().fill(RadialGradient(colors: [Color(Palette.gold).opacity(0.7), .clear], center: .center, startRadius: 0, endRadius: ui.s(80)))
+                        .scaleEffect(glow ? 1.15 : 0.9)
+                        .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: glow)
+                    UIPic(name: "chest_gold_open", fallback: "shippingbox.fill").frame(height: ui.s(120))
                 }
+                .frame(height: ui.s(130))
+            } else if let img = SpriteBank.shared.image("dragon_1_master", group: "dragon") {
+                Image(uiImage: img).resizable().scaledToFit().frame(height: ui.s(130))
             }
-            .padding(24)
-            .background(RoundedRectangle(cornerRadius: 28).fill(Color(red: 0.20, green: 0.14, blue: 0.12)))
-            .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color(Palette.gold).opacity(0.6), lineWidth: 3))
-            .padding(32)
+            ArtButton(title: primary, art: .green, height: 60, action: onPrimary)
+            if let s = secondary {
+                ArtButton(title: s, art: won ? .wood : .gold, icon: won ? nil : "icon_sleep_potion", height: 50, action: onSecondary)
+            }
+            Button(action: onHome) {
+                Text(L10n.t("map")).font(.game(ui.s(15), .bold)).foregroundColor(Color(red: 0.36, green: 0.22, blue: 0.10)).underline()
+            }
         }
+        .kitPanel(.parchment, padding: 22)
         .onAppear {
+            glow = true
             for i in 1...3 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 * Double(i)) {
                     shown = i
-                    if i <= stars { Haptics.shared.play(.starLand) }
+                    if won && i <= stars { Haptics.shared.play(.starLand) }
                 }
             }
         }

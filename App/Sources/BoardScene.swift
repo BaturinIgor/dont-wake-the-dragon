@@ -18,7 +18,7 @@ final class BoardScene: SKScene {
     private let itemLayer = SKNode()
     private let fxLayer = SKNode()
     private let previewLayer = SKNode()
-    private var pieceNodes: [Cell: (Piece, Bool, SKNode)] = [:]
+    private var pieceNodes: [Cell: (Piece, Bool, SKNode, Int)] = [:]   // piece, fixed, node, shape (0 straight, 1 corner from right, -1 corner from left)
     private var stationNodes: [Cell: SKNode] = [:]
     private var itemNodes: [Int: SKNode] = [:]
     private var lastItemCells: [Int: Cell] = [:]
@@ -213,12 +213,36 @@ final class BoardScene: SKScene {
         return p
     }
 
-    private func pieceNode(_ piece: Piece, fixed: Bool) -> SKNode {
+    /// Does whatever stands at `from` push items into `to`?
+    private func feeds(_ from: Cell, into to: Cell, pieces: [Cell: (Piece, Bool)], stations: [Cell: StationSpec]) -> Bool {
+        if let (p, _) = pieces[from] {
+            switch p.type {
+            case .belt: return from.moved(p.dir) == to
+            case .splitter: return from.moved(p.dir.turnedLeft) == to || from.moved(p.dir.turnedRight) == to
+            case .bridge: return true
+            }
+        }
+        if let st = stations[from], st.kind != .hoard, st.kind != .chest, st.kind != .portal { return from.moved(st.outDir) == to }
+        return false
+    }
+
+    /// A belt fed only from one side is drawn as a curve, so the turn is visible.
+    private func beltShape(_ c: Cell, _ p: Piece, pieces: [Cell: (Piece, Bool)], stations: [Cell: StationSpec]) -> Int {
+        guard p.type == .belt else { return 0 }
+        if feeds(c.moved(p.dir.opposite), into: c, pieces: pieces, stations: stations) { return 0 }
+        let r = feeds(c.moved(p.dir.turnedRight), into: c, pieces: pieces, stations: stations)
+        let l = feeds(c.moved(p.dir.turnedLeft), into: c, pieces: pieces, stations: stations)
+        if r && !l { return 1 }
+        if l && !r { return -1 }
+        return 0
+    }
+
+    private func pieceNode(_ piece: Piece, fixed: Bool, shape: Int = 0) -> SKNode {
         let s = Self.cell
         let root = SKNode()
         let spriteName: String
         switch piece.type {
-        case .belt: spriteName = "belt_straight"
+        case .belt: spriteName = shape == 0 ? "belt_straight" : "belt_corner"
         case .splitter: spriteName = "belt_splitter"
         case .bridge: spriteName = "belt_bridge"
         }
@@ -227,10 +251,19 @@ final class BoardScene: SKScene {
         root.addChild(holder)
         if let tex = SpriteBank.shared.texture(spriteName, group: "belts") {
             let sp = SKSpriteNode(texture: tex)
-            sp.size = CGSize(width: s, height: s)
+            sp.size = CGSize(width: s + 2, height: s + 2)
             // fixed belts are a touch darker so the player's own pieces stand out
             if fixed { sp.color = .black; sp.colorBlendFactor = 0.22 }
-            holder.addChild(sp)
+            if shape != 0 {
+                // the corner art enters from the bottom and leaves right: turn it so it leaves up (= piece dir)
+                sp.zRotation = .pi / 2
+                let mirror = SKNode()
+                mirror.xScale = shape < 0 ? -1 : 1
+                mirror.addChild(sp)
+                holder.addChild(mirror)
+            } else {
+                holder.addChild(sp)
+            }
         } else {
             let base = SKShapeNode(rect: CGRect(x: -s * 0.40, y: -s * 0.48, width: s * 0.80, height: s * 0.96), cornerRadius: 12)
             base.fillColor = fixed ? Palette.beltFixed : Palette.beltPlaced
@@ -247,7 +280,7 @@ final class BoardScene: SKScene {
         // moving chevrons show the direction
         let arrows = SKNode()
         arrows.name = "arrows"
-        let dirs: [CGFloat] = piece.type == .splitter ? [.pi / 2, -.pi / 2] : [0]
+        let dirs: [CGFloat] = shape != 0 ? [] : piece.type == .splitter ? [.pi / 2, -.pi / 2] : [0]
         for a in dirs {
             let lane = SKNode()
             lane.zRotation = a
@@ -273,15 +306,18 @@ final class BoardScene: SKScene {
         var want: [Cell: (Piece, Bool)] = [:]
         for p in level.fixed { want[p.cell] = (p.piece, true) }
         for (c, p) in placed { want[c] = (p, false) }
-        for (c, old) in pieceNodes where want[c] == nil || want[c]!.0 != old.0 || want[c]!.1 != old.1 {
+        let stations = level.stationMap
+        var shapes: [Cell: Int] = [:]
+        for (c, w) in want { shapes[c] = beltShape(c, w.0, pieces: want, stations: stations) }
+        for (c, old) in pieceNodes where want[c] == nil || want[c]!.0 != old.0 || want[c]!.1 != old.1 || shapes[c] != old.3 {
             old.2.removeFromParent()
             pieceNodes[c] = nil
         }
         for (c, w) in want where pieceNodes[c] == nil {
-            let n = pieceNode(w.0, fixed: w.1)
+            let n = pieceNode(w.0, fixed: w.1, shape: shapes[c] ?? 0)
             n.position = point(c)
             pieceLayer.addChild(n)
-            pieceNodes[c] = (w.0, w.1, n)
+            pieceNodes[c] = (w.0, w.1, n, shapes[c] ?? 0)
         }
         setBeltsMoving(beltsMoving)
     }
@@ -431,6 +467,27 @@ final class BoardScene: SKScene {
         ghost.run(.sequence([.repeat(.sequence([.fadeAlpha(to: 0.2, duration: 0.4), .fadeAlpha(to: 0.7, duration: 0.4)]), count: 4),
                              .removeFromParent()]))
         fxLayer.addChild(ghost)
+    }
+
+    /// tutorial: a steady pulsing ghost + gold ring on the cell to tap next (nil hides it)
+    func showGuide(_ g: (Cell, Piece)?) {
+        fxLayer.childNode(withName: "guide")?.removeFromParent()
+        guard let (c, p) = g else { return }
+        let s = Self.cell
+        let root = SKNode()
+        root.name = "guide"
+        root.position = point(c)
+        let ghost = pieceNode(p, fixed: false)
+        ghost.removeAllActions(); ghost.setScale(1); ghost.alpha = 0.45
+        root.addChild(ghost)
+        let ring = SKShapeNode(rect: CGRect(x: -s / 2 + 3, y: -s / 2 + 3, width: s - 6, height: s - 6), cornerRadius: 14)
+        ring.strokeColor = Palette.gold
+        ring.lineWidth = 7
+        ring.glowWidth = 6
+        root.addChild(ring)
+        root.run(.repeatForever(.sequence([.group([.scale(to: 1.08, duration: 0.45), .fadeAlpha(to: 0.6, duration: 0.45)]),
+                                           .group([.scale(to: 1.0, duration: 0.45), .fadeAlpha(to: 1, duration: 0.45)])])))
+        fxLayer.addChild(root)
     }
 
     func flashCell(_ c: Cell, color: UIColor) {

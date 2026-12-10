@@ -10,6 +10,7 @@ final class SpriteBank {
     private var textures: [String: SKTexture] = [:]
     private var images: [String: UIImage] = [:]
     private var missing: Set<String> = []
+    var kitCache: [String: UIImage] = [:]
     private let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("Sprites", isDirectory: true)
 
     /// `group` is a sub-folder: items, stations, belts, dragon, imps, ui
