@@ -127,10 +127,10 @@ private struct HomeContent: View {
             if let img = SpriteBank.shared.image("logo_dragon", group: "ui") {
                 Image(uiImage: img).resizable().scaledToFit().frame(maxHeight: ui.s(ui.compactHeight ? 90 : 130))
             } else {
-                GameText(L10n.t("title"), size: 34, color: Color(Palette.gold))
+                GameText(L10n.t("title"), size: 34, color: Color(Palette.gold), title: true)
             }
             HoardPreview(stage: store.dragonStage).frame(maxHeight: ui.s(300))
-            GameText(L10n.t("dragon.\(store.dragonStage)"), size: 16)
+            GameText(L10n.t("dragon.\(store.dragonStage)"), size: 16, title: true)
                 .padding(.horizontal, ui.s(18)).padding(.vertical, ui.s(4))
                 .background(KitBackground(art: .plate))
             Spacer(minLength: 0)
@@ -461,7 +461,7 @@ private struct AlbumContent: View {
         let cols = [GridItem(.adaptive(minimum: ui.s(70), maximum: ui.s(110)), spacing: ui.s(6))]
         return VStack(spacing: ui.s(8)) {
             HStack {
-                GameText(a.id.capitalized, size: 18, color: Color(Palette.gold))
+                GameText(a.id.capitalized, size: 18, color: Color(Palette.gold), title: true)
                 Spacer()
                 GameText("\(pr.have)/\(pr.total)", size: 15, color: pr.have == pr.total ? Color(Palette.good) : .white)
             }
@@ -608,7 +608,7 @@ private struct DailyContent: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(spacing: ui.s(8)) {
-            GameText(title, size: 19, color: Color(Palette.gold))
+            GameText(title, size: 19, color: Color(Palette.gold), title: true)
                 .frame(maxWidth: .infinity, minHeight: ui.s(40))
                 .background(KitBackground(art: .wood))
             content()
@@ -635,7 +635,7 @@ private struct RewardCard: View {
 
     var body: some View {
         VStack(spacing: ui.s(12)) {
-            GameText(L10n.t("reward"), size: 30, color: Color(Palette.gold))
+            GameText(L10n.t("reward"), size: 30, color: Color(Palette.gold), title: true)
             UIPic(name: reward.chest == nil ? "chest_gold_open" : "chest_\(reward.chest!)", fallback: "gift.fill")
                 .frame(height: ui.s(110))
             VStack(spacing: ui.s(6)) {
@@ -678,7 +678,7 @@ private struct NoLivesContent: View {
 
     var body: some View {
         VStack(spacing: ui.s(12)) {
-            GameText(L10n.t("nolives"), size: 26)
+            GameText(L10n.t("nolives"), size: 26, title: true)
             UIPic(name: "icon_heart", fallback: "heart.fill").frame(width: ui.s(90), height: ui.s(90)).saturation(0.3)
             if let next = store.lives.nextIn {
                 Text("\(L10n.t("wait")) \(Int(next) / 60):\(String(format: "%02d", Int(next) % 60))")

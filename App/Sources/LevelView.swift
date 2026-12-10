@@ -67,7 +67,7 @@ private struct LevelContent: View {
         HStack(spacing: ui.s(10)) {
             RoundArtButton(sf: "chevron.left", size: 48) { c.stop(); onExit() }
             VStack(spacing: 0) {
-                GameText(L10n.level(c.number), size: 22, color: Color(Palette.gold))
+                GameText(L10n.level(c.number), size: 22, color: Color(Palette.gold), title: true)
                 if c.level.boss {
                     GameText(L10n.t("boss"), size: 13, color: Color(Palette.danger))
                 } else if LevelPack.difficulty(c.number) == .hard {
@@ -357,7 +357,7 @@ struct ResultCard: View {
 
     var body: some View {
         VStack(spacing: ui.s(12)) {
-            GameText(title, size: 30, color: won ? Color(Palette.gold) : Color(Palette.danger))
+            GameText(title, size: 30, color: won ? Color(Palette.gold) : Color(Palette.danger), title: true)
             Text(subtitle).font(.game(ui.s(16), .bold)).foregroundColor(Color(red: 0.30, green: 0.18, blue: 0.08))
                 .multilineTextAlignment(.center)
             if won {

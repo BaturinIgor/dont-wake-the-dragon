@@ -56,8 +56,15 @@ struct AdaptiveScreen<Content: View>: View {
 // MARK: - fonts
 
 extension Font {
+    /// buttons, numbers, body: Rubik Black (OFL), falls back to SF Rounded
     static func game(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        UIFont(name: "RubikBlack-Regular", size: size) != nil ? .custom("RubikBlack-Regular", size: size)
+            : .system(size: size, weight: weight, design: .rounded)
+    }
+    /// titles: Ruslan Display (fairy-tale display face, OFL)
+    static func title(_ size: CGFloat) -> Font {
+        UIFont(name: "RuslanDisplay", size: size) != nil ? .custom("RuslanDisplay", size: size)
+            : .system(size: size, weight: .black, design: .rounded)
     }
 }
 
@@ -67,15 +74,16 @@ struct GameText: View {
     var size: CGFloat = 18
     var color: Color = .white
     var weight: Font.Weight = .heavy
+    var title = false
     @Environment(\.ui) private var ui
 
-    init(_ text: String, size: CGFloat = 18, color: Color = .white, weight: Font.Weight = .heavy) {
-        self.text = text; self.size = size; self.color = color; self.weight = weight
+    init(_ text: String, size: CGFloat = 18, color: Color = .white, weight: Font.Weight = .heavy, title: Bool = false) {
+        self.text = text; self.size = size; self.color = color; self.weight = weight; self.title = title
     }
 
     var body: some View {
         Text(text)
-            .font(.game(ui.s(size), weight))
+            .font(title ? .title(ui.s(size)) : .game(ui.s(size), weight))
             .foregroundColor(color)
             .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: max(1, ui.s(size) / 12))
             .shadow(color: .black.opacity(0.6), radius: 1.2)
@@ -294,7 +302,7 @@ struct ScreenHeader: View {
     var body: some View {
         HStack(spacing: ui.s(10)) {
             RoundArtButton(sf: "chevron.left", action: onBack)
-            GameText(title, size: 24, color: Color(Palette.gold))
+            GameText(title, size: 24, color: Color(Palette.gold), title: true)
                 .frame(maxWidth: .infinity, minHeight: ui.s(50))
                 .background(KitBackground(art: .wood))
             Color.clear.frame(width: ui.s(54), height: ui.s(54))
