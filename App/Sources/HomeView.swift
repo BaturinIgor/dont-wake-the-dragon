@@ -206,7 +206,9 @@ struct HoardPreview: View {
     var body: some View {
         ZStack {
             if let img = SpriteBank.shared.image("dragon_\(stage)_master", group: "dragon") {
+                // the four masters are drawn at similar size; scale so growing up is visible
                 Image(uiImage: img).resizable().scaledToFit()
+                    .scaleEffect([0.66, 0.80, 0.91, 1.0][max(0, min(3, stage - 1))], anchor: .bottom)
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "moon.zzz.fill").font(.system(size: 50 + CGFloat(stage) * 8)).foregroundColor(Color(Palette.gold))
@@ -294,9 +296,10 @@ struct CaveView: View {
         let lvl = store.state.workshops[w.rawValue]
         let cost = store.meta.upgradeCost(w, store.state)
         return HStack(spacing: 12) {
-            Image(systemName: "hammer.fill").font(.system(size: 26)).foregroundColor(Color(Palette.arrow))
-                .frame(width: 54, height: 54)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color(Palette.station("anvil"))))
+            workshopIcon(w)
+                .frame(width: 64, height: 64)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Color.black.opacity(0.35)))
+                .saturation(lvl == nil ? 0 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(L10n.t("ws.\(w.rawValue)")).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundColor(.white)
                 if let l = lvl {
@@ -324,6 +327,24 @@ struct CaveView: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.black.opacity(0.4)))
         .opacity(lvl == nil ? 0.6 : 1)
+    }
+
+    /// the imp who works in this workshop (Gemini masters), hammer symbol until the art is there
+    @ViewBuilder private func workshopIcon(_ w: WorkshopID) -> some View {
+        let role: String = {
+            switch w {
+            case .mine: return "miner"
+            case .smelter: return "oiler"
+            case .forge: return "smith"
+            case .jewelry: return "jeweler"
+            case .treasury: return "carrier"
+            }
+        }()
+        if let img = SpriteBank.shared.image("imp_\(role)_master", group: "imps") {
+            Image(uiImage: img).resizable().scaledToFit().padding(3)
+        } else {
+            Image(systemName: "hammer.fill").font(.system(size: 26)).foregroundColor(Color(Palette.arrow))
+        }
     }
 
     private var prestigeCard: some View {
