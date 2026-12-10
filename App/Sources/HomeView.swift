@@ -69,6 +69,7 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.2), value: screen)
         .onAppear {
             Haptics.shared.prepare()
+            Sound.shared.music("main")
             if store.state.unlocked == 1 && store.state.stars.isEmpty { playing = 1 }
         }
     }
@@ -308,6 +309,8 @@ struct CaveView: View {
     let onBack: () -> Void
     var body: some View {
         AdaptiveScreen(background: "bg_cave", dim: 0.35) { CaveContent(onBack: onBack) }
+            .onAppear { Sound.shared.music("cave") }
+            .onDisappear { Sound.shared.music("main") }
     }
 }
 

@@ -396,7 +396,7 @@ struct ResultCard: View {
             for i in 1...3 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 * Double(i)) {
                     shown = i
-                    if won && i <= stars { Haptics.shared.play(.starLand) }
+                    if won && i <= stars { Haptics.shared.play(.starLand); Sound.shared.play(.star) }
                 }
             }
         }

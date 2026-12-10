@@ -53,15 +53,18 @@ final class LevelController: ObservableObject {
         if session.placements[c] != nil {
             session.rotate(at: c)
             Haptics.shared.selection()
+            Sound.shared.play(.rotate)
         } else if session.canPlace(selected, at: c) {
             session.place(selected, at: c, dir: session.suggestedDir(at: c))
             Haptics.shared.light()
+            Sound.shared.play(.place, volume: 0.7)
             if session.available(selected) == 0, let other = availableTypes.first(where: { session.available($0) > 0 }) {
                 selected = other
             }
         } else {
             scene.flashCell(c, color: Palette.danger)
             Haptics.shared.warning()
+            Sound.shared.play(.wrong)
             return
         }
         boardChanged()
@@ -70,6 +73,7 @@ final class LevelController: ObservableObject {
     func pickUp(_ c: Cell) {
         guard phase == .building, session.remove(at: c) != nil else { return }
         Haptics.shared.medium()
+        Sound.shared.play(.remove)
         boardChanged()
     }
 
@@ -142,6 +146,7 @@ final class LevelController: ObservableObject {
         scene.clearItems()
         scene.setBeltsMoving(true, tick: tickDuration)
         Haptics.shared.medium()
+        Sound.shared.play(.start)
         runTask = Task { [weak self] in
             while let self = self, self.session.phase == .running {
                 let events = self.session.tick()
@@ -150,7 +155,7 @@ final class LevelController: ObservableObject {
                 self.noise = sim.noise
                 self.delivered = sim.delivered
                 if events.contains(where: { $0.kind.isNoise }) { Haptics.shared.warning() }
-                if events.contains(where: { $0.kind == .deliver }) { Haptics.shared.light() }
+                if events.contains(where: { $0.kind == .deliver }) { Haptics.shared.light(); Sound.shared.play(.coin, volume: 0.8) }
                 try? await Task.sleep(nanoseconds: UInt64(self.tickDuration * 1_000_000_000))
             }
             self?.finished()
@@ -164,9 +169,11 @@ final class LevelController: ObservableObject {
         case .won(let stars):
             GameStore.shared.levelWon(number, stars: stars)
             Haptics.shared.success()
+            Sound.shared.play(.win)
         case .lost:
             if !session.sleepPotion { GameStore.shared.levelLost(number) }
             Haptics.shared.error()
+            Sound.shared.play(.growl)
         default: break
         }
     }

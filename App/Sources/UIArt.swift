@@ -178,7 +178,7 @@ struct ArtButton: View {
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        Button(action: { Haptics.shared.tap(); action() }) {
+        Button(action: { Haptics.shared.tap(); Sound.shared.play(.click); action() }) {
             HStack(spacing: ui.s(8)) {
                 if let i = icon, let img = SpriteBank.shared.image(i, group: "ui") {
                     Image(uiImage: img).resizable().scaledToFit().frame(height: ui.s(height * 0.55))
@@ -206,7 +206,7 @@ struct RoundArtButton: View {
     @Environment(\.ui) private var ui
 
     var body: some View {
-        Button(action: { Haptics.shared.tap(); action() }) {
+        Button(action: { Haptics.shared.tap(); Sound.shared.play(.click); action() }) {
             ZStack {
                 if let img = SpriteBank.shared.image(KitArt.round.rawValue, group: "ui") {
                     Image(uiImage: img).resizable().scaledToFit()
