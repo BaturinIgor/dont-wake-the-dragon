@@ -73,6 +73,10 @@ final class BoardScene: SKScene {
         for y in 0..<level.h {
             for x in 0..<level.w {
                 let c = Cell(x, y)
+                if let node = floorSprite(c) {
+                    floorLayer.addChild(node)
+                    continue
+                }
                 let t = level.terrainAt(c)
                 let tile = SKShapeNode(rect: CGRect(x: -s / 2 + 2, y: -s / 2 + 2, width: s - 4, height: s - 4), cornerRadius: 10)
                 tile.position = point(c)
@@ -97,6 +101,40 @@ final class BoardScene: SKScene {
                 floorLayer.addChild(tile)
             }
         }
+    }
+
+    /// Gemini floor tiles: stone varies per cell (stable hash), lava pulses, rock = stone + rock pile on top.
+    private func floorSprite(_ c: Cell) -> SKNode? {
+        let s = Self.cell
+        let h = (c.x &* 73_856_093 ^ c.y &* 19_349_663 ^ level.id &* 83_492_791) & 0x7fff_ffff
+        let bank = SpriteBank.shared
+        let t = level.terrainAt(c)
+        let name: String
+        switch t {
+        case .lava: name = "floor_lava_\(h % 2 + 1)"
+        default:
+            // mostly plain stone, a few gold-dust / moss / crack accents so the cave doesn't look tiled
+            switch h % 23 {
+            case 0: name = "floor_gold_\(h / 23 % 2 + 1)"
+            case 1: name = "floor_moss_\(h / 23 % 2 + 1)"
+            case 2: name = "floor_crack_\(h / 23 % 2 + 1)"
+            default: name = "floor_stone_\(h % 4 + 1)"
+            }
+        }
+        guard let tex = bank.texture(name, group: "floor") else { return nil }
+        let tile = SKSpriteNode(texture: tex, size: CGSize(width: s + 1, height: s + 1))
+        tile.position = point(c)
+        tile.zRotation = t == .lava ? 0 : CGFloat(h / 7 % 4) * .pi / 2
+        if t == .lava {
+            tile.run(.repeatForever(.sequence([.colorize(with: .white, colorBlendFactor: 0.18, duration: 0.9),
+                                               .colorize(withColorBlendFactor: 0, duration: 0.9)])))
+        }
+        if t == .rock, let rt = bank.texture("rock_pile", group: "decor") {
+            let rock = SKSpriteNode(texture: rt, size: CGSize(width: s * 0.92, height: s * 0.92))
+            tile.addChild(rock)
+            tile.zRotation = 0
+        }
+        return tile
     }
 
     private func buildStations() {
@@ -190,6 +228,8 @@ final class BoardScene: SKScene {
         if let tex = SpriteBank.shared.texture(spriteName, group: "belts") {
             let sp = SKSpriteNode(texture: tex)
             sp.size = CGSize(width: s, height: s)
+            // fixed belts are a touch darker so the player's own pieces stand out
+            if fixed { sp.color = .black; sp.colorBlendFactor = 0.22 }
             holder.addChild(sp)
         } else {
             let base = SKShapeNode(rect: CGRect(x: -s * 0.40, y: -s * 0.48, width: s * 0.80, height: s * 0.96), cornerRadius: 12)

@@ -28,7 +28,7 @@ for k in range(16):
     a=np.where(a>0.85,1,a); a=np.where(a<0.15,0,a)
     rgba=np.dstack([im2[y0:y0+ch,x0:x0+cw],a*255]).astype(np.uint8)
     ys,xs=np.nonzero(a>0.1); cells.append(Image.fromarray(rgba).crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1)))
-S=256; pad=12
+S=256; pad=int(os.environ.get("PAD","12"))
 for k,c in enumerate(cells):
     sc=(S-2*pad)/max(c.size); c2=c.resize((max(1,round(c.width*sc)),max(1,round(c.height*sc))),Image.LANCZOS)
     can=Image.new('RGBA',(S,S),(0,0,0,0)); can.paste(c2,((S-c2.width)//2,(S-c2.height)//2),c2)
