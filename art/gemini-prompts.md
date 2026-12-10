@@ -1860,3 +1860,26 @@ Edit the attached building sprite. Keep exactly the same building, shape, colors
 ONLY CHANGE: upgrade it further: gold trim, gems and a small red banner.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
 ```
+
+## Доделки после партии 6–21
+
+### 6a. Конвейер строго сверху (новый чат + прикрепи raw_dragon.png и belts.png)
+Сохрани как: `belts_top.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference images: chunky dark outlines, warm cave lighting from top-left, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Redraw the conveyor tiles from the attached belt sheet, same style and colors, but STRICTLY TOP-DOWN (camera looking straight down): no rollers or side walls visible below the belt, every tile is a perfect square and the belt runs exactly to the tile edges so tiles connect seamlessly when placed side by side.
+Sprite sheet: 4 tiles in a 2x2 grid, each tile filling its whole cell, 1024x1024.
+TILES in order: 1) straight belt going UP with arrow chevrons pointing up; 2) T-splitter: belt enters from the BOTTOM edge and splits into two belts leaving through the LEFT and RIGHT edges, nothing leaves through the top edge, a small round brass gear hub in the middle, arrows point left and right; 3) bridge: a belt going UP passes under a short raised metal bridge carrying a belt going RIGHT, both belts reach their tile edges; 4) corner: belt enters from the BOTTOM edge and leaves through the RIGHT edge, arrows follow the curve.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 9a. Станция: Наковальня (новый чат + прикрепи raw_dragon.png и st_furnace.png)
+Сохрани как: `st_anvil.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference images: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Single game building sprite for a top-down factory puzzle game, centered, filling about 70% of the image, same scale and style as the attached furnace, 1024x1024.
+BUILDING: a heavy iron anvil on a thick tree-stump base, a big hammer leaning against it, a glowing orange-hot ingot lying on the anvil, a small water bucket beside it.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
