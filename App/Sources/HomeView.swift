@@ -129,7 +129,7 @@ private struct HomeContent: View {
             } else {
                 GameText(L10n.t("title"), size: 34, color: Color(Palette.gold))
             }
-            HoardPreview(stage: store.dragonStage).frame(maxHeight: ui.s(260))
+            HoardPreview(stage: store.dragonStage).frame(maxHeight: ui.s(300))
             GameText(L10n.t("dragon.\(store.dragonStage)"), size: 16)
                 .padding(.horizontal, ui.s(18)).padding(.vertical, ui.s(4))
                 .background(KitBackground(art: .plate))
@@ -173,23 +173,21 @@ private struct HomeContent: View {
     }
 }
 
-/// The dragon on its hoard.
+/// The dragon on its hoard (the hoard art already has the dragon in it, one picture per stage).
 struct HoardPreview: View {
     let stage: Int
     @State private var breathe = false
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        Group {
             if let pile = SpriteBank.shared.image("st_hoard_\(max(1, min(4, stage)))", group: "stations") {
-                Image(uiImage: pile).resizable().scaledToFit().scaleEffect(0.9, anchor: .bottom)
-            }
-            if let img = SpriteBank.shared.image("dragon_\(stage)_master", group: "dragon") {
+                Image(uiImage: pile).resizable().scaledToFit()
+            } else if let img = SpriteBank.shared.image("dragon_\(stage)_master", group: "dragon") {
                 Image(uiImage: img).resizable().scaledToFit()
-                    .scaleEffect([0.66, 0.80, 0.91, 1.0][max(0, min(3, stage - 1))], anchor: .bottom)
-                    .scaleEffect(breathe ? 1.03 : 0.98, anchor: .bottom)
-                    .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: breathe)
             }
         }
+        .scaleEffect(breathe ? 1.03 : 0.98, anchor: .bottom)
+        .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: breathe)
         .onAppear { breathe = true }
     }
 }
@@ -253,13 +251,17 @@ private struct MapContent: View {
         .onAppear { pulse = true }
     }
 
-    /// winding path bottom → top
+    /// snake path bottom → top: rows of three, direction alternates, a little wobble so it feels drawn by hand
     private func points(count: Int, in size: CGSize) -> [CGPoint] {
-        let top = ui.s(44), bottom = size.height - ui.s(44)
+        let perRow = 3
+        let rows = max(1, (count + perRow - 1) / perRow)
+        let top = ui.s(48), bottom = size.height - ui.s(48)
+        let step = rows > 1 ? (bottom - top) / CGFloat(rows - 1) : 0
         return (0..<count).map { i in
-            let t = count > 1 ? CGFloat(i) / CGFloat(count - 1) : 0
-            let y = bottom - (bottom - top) * t
-            let x = size.width / 2 + sin(CGFloat(i) * 1.15) * size.width * 0.30
+            let r = i / perRow, k = i % perRow
+            let col = r % 2 == 0 ? k : perRow - 1 - k
+            let x = size.width * (0.2 + 0.3 * CGFloat(col))
+            let y = bottom - step * CGFloat(r) - (k == 1 ? step * 0.18 : 0)
             return CGPoint(x: x, y: y)
         }
     }
@@ -527,7 +529,7 @@ private struct DailyContent: View {
     private var loginRow: some View {
         let days = store.meta.cfg.gemsDailyLogin
         let available = store.meta.loginRewardAvailable(store.state)
-        let cols = [GridItem(.adaptive(minimum: ui.s(66)), spacing: ui.s(6))]
+        let cols = Array(repeating: GridItem(.flexible(), spacing: ui.s(6)), count: 4)
         return VStack(spacing: ui.s(10)) {
             LazyVGrid(columns: cols, spacing: ui.s(6)) {
                 ForEach(0..<days.count, id: \.self) { d in
@@ -611,7 +613,7 @@ private struct DailyContent: View {
                 .background(KitBackground(art: .wood))
             content()
         }
-        .kitPanel(.parchment, padding: 14)
+        .kitPanel(.parchment, padding: 24)
     }
 }
 
