@@ -23,6 +23,12 @@ final class BoardScene: SKScene {
     private var itemNodes: [Int: SKNode] = [:]
     private var lastItemCells: [Int: Cell] = [:]
     private var beltsMoving = false
+    private let slotLayer = SKNode()
+    private let cam = SKCameraNode()
+    private var camBase = CGPoint.zero
+    private var combo = 0
+    /// pinch zoom + two-finger pan only on big boards
+    var zoomEnabled: Bool { level.w * level.h >= 70 }
 
     init(level: Level) {
         self.level = level
@@ -34,8 +40,34 @@ final class BoardScene: SKScene {
             l.zPosition = CGFloat(i * 10)
             addChild(l)
         }
+        slotLayer.zPosition = 5
+        addChild(slotLayer)
         buildFloor()
         buildStations()
+        camBase = CGPoint(x: size.width / 2, y: size.height / 2)
+        cam.position = camBase
+        addChild(cam)
+        camera = cam
+    }
+
+    /// soft round light, white, tinted per use (additive)
+    static let glowTexture: SKTexture = {
+        let r: CGFloat = 64
+        let img = UIGraphicsImageRenderer(size: CGSize(width: r * 2, height: r * 2)).image { ctx in
+            let colors = [UIColor.white.cgColor, UIColor.white.withAlphaComponent(0.35).cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray
+            let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.35, 1])!
+            ctx.cgContext.drawRadialGradient(grad, startCenter: CGPoint(x: r, y: r), startRadius: 0, endCenter: CGPoint(x: r, y: r), endRadius: r, options: [])
+        }
+        return SKTexture(image: img)
+    }()
+
+    static func glow(_ color: UIColor, size: CGFloat, alpha: CGFloat = 1) -> SKSpriteNode {
+        let g = SKSpriteNode(texture: glowTexture, size: CGSize(width: size, height: size))
+        g.color = color
+        g.colorBlendFactor = 1
+        g.blendMode = .add
+        g.alpha = alpha
+        return g
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -65,42 +97,39 @@ final class BoardScene: SKScene {
 
     private func buildFloor() {
         let s = Self.cell
-        let frame = SKShapeNode(rect: CGRect(x: -8, y: -8, width: size.width + 16, height: size.height + 16), cornerRadius: 22)
-        frame.fillColor = Palette.caveDark
-        frame.strokeColor = UIColor(white: 0, alpha: 0.6)
-        frame.lineWidth = 6
-        floorLayer.addChild(frame)
+        // one soft shadow under the whole board and a warm light pool in the middle: the cave picture behind shows through
+        let shade = SKShapeNode(rect: CGRect(x: -6, y: -6, width: size.width + 12, height: size.height + 12), cornerRadius: 28)
+        shade.fillColor = UIColor(red: 0.05, green: 0.03, blue: 0.02, alpha: 0.30)
+        shade.strokeColor = UIColor(red: 1, green: 0.8, blue: 0.45, alpha: 0.18)
+        shade.lineWidth = 3
+        floorLayer.addChild(shade)
+        let pool = Self.glow(UIColor(red: 1, green: 0.72, blue: 0.35, alpha: 1), size: max(size.width, size.height) * 1.2, alpha: 0.22)
+        pool.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        floorLayer.addChild(pool)
+        pool.run(.repeatForever(.sequence([.fadeAlpha(to: 0.28, duration: 2.2), .fadeAlpha(to: 0.20, duration: 2.2)])))
         for y in 0..<level.h {
             for x in 0..<level.w {
                 let c = Cell(x, y)
-                if let node = floorSprite(c) {
+                let t = level.terrainAt(c)
+                if t != .floor, let node = floorSprite(c) {
                     floorLayer.addChild(node)
                     continue
                 }
-                let t = level.terrainAt(c)
-                let tile = SKShapeNode(rect: CGRect(x: -s / 2 + 2, y: -s / 2 + 2, width: s - 4, height: s - 4), cornerRadius: 10)
-                tile.position = point(c)
-                tile.lineWidth = 0
-                switch t {
-                case .floor:
-                    tile.fillColor = (x + y) % 2 == 0 ? Palette.floorA : Palette.floorB
-                case .rock:
-                    tile.fillColor = Palette.floorB
-                    let rock = SKShapeNode(ellipseOf: CGSize(width: s * 0.78, height: s * 0.62))
-                    rock.fillColor = Palette.rock
-                    rock.strokeColor = UIColor(white: 0.15, alpha: 1)
-                    rock.lineWidth = 4
-                    tile.addChild(rock)
-                case .lava:
-                    tile.fillColor = Palette.lava
-                    tile.glowWidth = 6
-                    tile.strokeColor = UIColor(red: 1, green: 0.85, blue: 0.3, alpha: 0.8)
-                    tile.lineWidth = 3
-                    tile.run(.repeatForever(.sequence([.fadeAlpha(to: 0.75, duration: 0.9), .fadeAlpha(to: 1, duration: 0.9)])))
+                if t == .floor && level.placeable(c) {
+                    let slot = SKShapeNode(rect: CGRect(x: -s / 2 + 9, y: -s / 2 + 9, width: s - 18, height: s - 18), cornerRadius: 16)
+                    slot.fillColor = UIColor(white: 0, alpha: 0.10)
+                    slot.strokeColor = UIColor(red: 1, green: 0.88, blue: 0.6, alpha: 0.22)
+                    slot.lineWidth = 2.5
+                    slot.position = point(c)
+                    slotLayer.addChild(slot)
                 }
-                floorLayer.addChild(tile)
             }
         }
+    }
+
+    /// build slots are only shown while the player builds
+    func setBuilding(_ on: Bool) {
+        slotLayer.run(.fadeAlpha(to: on ? 1 : 0, duration: 0.3))
     }
 
     /// Gemini floor tiles: stone varies per cell (stable hash), lava pulses, rock = stone + rock pile on top.
@@ -149,7 +178,27 @@ final class BoardScene: SKScene {
     private func stationNode(_ st: StationSpec) -> SKNode {
         let s = Self.cell
         let root = SKNode()
-        if let tex = SpriteBank.shared.texture(StationArt.name(st.kind.rawValue), group: "stations") {
+        if st.kind == .hoard, let tex = SpriteBank.shared.texture("dragon_1_master", group: "dragon") {
+            let light = Self.glow(Palette.gold, size: s * 2.4, alpha: 0.35)
+            light.name = "light"
+            root.addChild(light)
+            let sp = SKSpriteNode(texture: tex)
+            sp.size = CGSize(width: s * 1.75, height: s * 1.75)
+            sp.anchorPoint = CGPoint(x: 0.5, y: 0.2)
+            sp.position = CGPoint(x: 0, y: -s * 0.25)
+            sp.name = "body"
+            sp.run(.repeatForever(.sequence([.scaleX(to: 1.02, y: 1.035, duration: 1.6), .scaleX(to: 1, y: 1, duration: 1.6)])))
+            root.addChild(sp)
+            root.zPosition = 3
+            root.run(.repeatForever(.sequence([.wait(forDuration: 1.1), .run { [weak root] in
+                guard let root else { return }
+                let z = SKLabelNode(fontNamed: "RubikBlack-Regular")
+                z.text = "z"; z.fontSize = 34; z.fontColor = UIColor(red: 0.85, green: 0.93, blue: 1, alpha: 1)
+                z.position = CGPoint(x: s * 0.45, y: s * 0.55)
+                root.addChild(z)
+                z.run(.sequence([.group([.moveBy(x: 24, y: 50, duration: 1.4), .scale(to: 1.6, duration: 1.4), .fadeOut(withDuration: 1.4)]), .removeFromParent()]))
+            }])))
+        } else if let tex = SpriteBank.shared.texture(StationArt.name(st.kind.rawValue), group: "stations") {
             let sp = SKSpriteNode(texture: tex)
             sp.size = CGSize(width: s * 1.15, height: s * 1.15)
             sp.name = "body"
@@ -323,6 +372,7 @@ final class BoardScene: SKScene {
     }
 
     func setBeltsMoving(_ on: Bool, tick: TimeInterval = 0.3) {
+        if on && !beltsMoving { powerWave() }
         beltsMoving = on
         for (_, v) in pieceNodes {
             guard let arrows = v.2.childNode(withName: "//arrows") else { continue }
@@ -340,9 +390,13 @@ final class BoardScene: SKScene {
     func itemNode(_ id: String) -> SKNode {
         let s = Self.cell
         if let tex = SpriteBank.shared.texture(id) {
+            let root = SKNode()
+            root.addChild(Self.glow(UIColor(red: 1, green: 0.78, blue: 0.35, alpha: 1), size: s * 1.1, alpha: 0.35))
             let sp = SKSpriteNode(texture: tex)
-            sp.size = CGSize(width: s * 0.66, height: s * 0.66)
-            return sp
+            sp.size = CGSize(width: s * 0.84, height: s * 0.84)
+            sp.run(.repeatForever(.sequence([.moveBy(x: 0, y: 3, duration: 0.18), .moveBy(x: 0, y: -3, duration: 0.18)])))
+            root.addChild(sp)
+            return root
         }
         let c = SKShapeNode(circleOfRadius: s * 0.22)
         c.fillColor = Palette.item(id)
@@ -392,8 +446,10 @@ final class BoardScene: SKScene {
                 let back = it.cell.moved(it.dir.opposite)
                 node.position = level.inBounds(back) ? point(back) : target
                 node.setScale(0.2)
-                node.run(.group([.move(to: target, duration: duration), .scale(to: 1, duration: duration * 0.7)]))
+                node.run(.group([.move(to: target, duration: duration),
+                                 .sequence([.scale(to: 1.3, duration: duration * 0.45), .scale(to: 1, duration: duration * 0.35)])]))
                 itemLayer.addChild(node)
+                addTrail(to: node)
                 itemNodes[it.id] = node
             }
             lastItemCells[it.id] = it.cell
@@ -401,8 +457,7 @@ final class BoardScene: SKScene {
         // effects
         for e in events {
             switch e.kind {
-            case .deliver: burst(at: point(e.cell), color: Palette.gold, count: 10)
-                stationNodes[e.cell]?.run(.sequence([.scale(to: 1.15, duration: 0.08), .scale(to: 1, duration: 0.12)]))
+            case .deliver: delivered(at: e.cell, delay: duration)
             case .junk, .spill, .burn, .jam:
                 burst(at: point(e.cell), color: Palette.danger, count: 6)
                 shake()
@@ -411,14 +466,16 @@ final class BoardScene: SKScene {
             case .portal: burst(at: point(e.cell), color: .cyan, count: 6)
             }
         }
-        // working stations glow
+        // working stations: furnace glows, anvil rings and sparks
         for (c, st) in sim.stations {
-            let glow = stationNodes[c]?.childNode(withName: "glow")
-            glow?.alpha = st.busy != nil ? 0.9 : 0
+            guard let node = stationNodes[c], let spec = level.stationMap[c] else { continue }
+            working(node, kind: spec.kind, busy: st.busy != nil, at: point(c))
         }
     }
 
     func clearItems() {
+        combo = 0
+        for (_, n) in stationNodes { n.childNode(withName: "heat")?.removeFromParent() }
         itemLayer.removeAllChildren()
         itemNodes = [:]
         lastItemCells = [:]
@@ -440,9 +497,191 @@ final class BoardScene: SKScene {
         }
     }
 
-    func shake() {
-        let a = SKAction.sequence((0..<6).map { i -> SKAction in SKAction.moveBy(x: i % 2 == 0 ? 8 : -8, y: 0, duration: 0.03) })
-        for l in [floorLayer, pieceLayer, stationLayer, itemLayer] { l.run(a) }
+    func shake(_ amount: CGFloat = 8) {
+        let a = SKAction.sequence((0..<6).map { i -> SKAction in
+            SKAction.moveBy(x: i % 2 == 0 ? amount : -amount, y: i % 3 == 0 ? amount * 0.5 : -amount * 0.5, duration: 0.03) } + [.move(to: camBase, duration: 0.04)])
+        cam.run(a, withKey: "shake")
+    }
+
+    // MARK: juice
+
+    private func addTrail(to node: SKNode) {
+        let e = SKEmitterNode()
+        e.particleTexture = Self.glowTexture
+        e.particleBirthRate = 26
+        e.particleLifetime = 0.35
+        e.particleSize = CGSize(width: 26, height: 26)
+        e.particleScaleSpeed = -2
+        e.particleAlpha = 0.45
+        e.particleAlphaSpeed = -1.3
+        e.particleColor = UIColor(red: 1, green: 0.82, blue: 0.35, alpha: 1)
+        e.particleColorBlendFactor = 1
+        e.particleBlendMode = .add
+        e.particlePositionRange = CGVector(dx: 12, dy: 12)
+        e.zPosition = -1
+        e.targetNode = itemLayer
+        node.addChild(e)
+    }
+
+    /// a treasure reaches the hoard: coins fly, the dragon purrs, the camera punches, combo grows
+    private func delivered(at c: Cell, delay: TimeInterval) {
+        let p = point(c)
+        combo += 1
+        let k = combo
+        run(.sequence([.wait(forDuration: delay * 0.8), .run { [weak self] in
+            guard let self else { return }
+            self.coinBurst(at: p, count: 10 + min(k, 6) * 2)
+            self.burst(at: p, color: Palette.gold, count: 12)
+            if let n = self.stationNodes[c] {
+                n.run(.sequence([.group([.scaleX(to: 1.12, y: 0.92, duration: 0.07), .moveBy(x: 0, y: 10, duration: 0.07)]),
+                                 .group([.scaleX(to: 0.96, y: 1.08, duration: 0.10), .moveBy(x: 0, y: -10, duration: 0.10)]),
+                                 .scale(to: 1, duration: 0.1)]))
+                if let light = n.childNode(withName: "light") {
+                    light.run(.sequence([.fadeAlpha(to: 0.9, duration: 0.06), .fadeAlpha(to: 0.35, duration: 0.5)]))
+                }
+            }
+            let label = SKLabelNode(fontNamed: "RubikBlack-Regular")
+            label.text = k == 1 ? "+1" : (Locale.preferredLanguages.first?.hasPrefix("ru") ?? false ? "КОМБО x\(k)!" : "COMBO x\(k)!")
+            label.fontSize = k == 1 ? 46 : 50 + CGFloat(min(k, 6)) * 4
+            label.fontColor = [UIColor(red: 1, green: 0.89, blue: 0.48, alpha: 1), UIColor(red: 1, green: 0.69, blue: 0.23, alpha: 1),
+                               UIColor(red: 1, green: 0.48, blue: 0.23, alpha: 1)][min(k - 1, 2)]
+            label.position = CGPoint(x: min(max(p.x, 160), self.size.width - 160), y: p.y + Self.cell * 0.9)
+            label.zPosition = 50
+            label.setScale(0.3)
+            let shadow = label.copy() as! SKLabelNode
+            shadow.fontColor = UIColor(red: 0.16, green: 0.08, blue: 0.03, alpha: 1)
+            shadow.position = CGPoint(x: 0, y: -4); shadow.zPosition = -1; shadow.setScale(1)
+            label.addChild(shadow)
+            self.fxLayer.addChild(label)
+            label.run(.sequence([.scale(to: 1.15, duration: 0.12), .scale(to: 1, duration: 0.08),
+                                 .group([.moveBy(x: 0, y: 70, duration: 0.8), .sequence([.wait(forDuration: 0.4), .fadeOut(withDuration: 0.4)])]),
+                                 .removeFromParent()]))
+            self.punch(CGFloat(0.035) * CGFloat(min(k, 4)))
+            self.shake(CGFloat(3 + min(k, 4) * 2))
+        }]))
+    }
+
+    private func coinBurst(at p: CGPoint, count: Int) {
+        guard let tex = SpriteBank.shared.texture("coin_gold") else { return }
+        for _ in 0..<count {
+            let c = SKSpriteNode(texture: tex, size: CGSize(width: 34, height: 34))
+            c.position = p
+            c.zPosition = 40
+            fxLayer.addChild(c)
+            let dx = CGFloat.random(in: -150...150), up = CGFloat.random(in: 110...230)
+            let path = CGMutablePath()
+            path.move(to: p)
+            path.addQuadCurve(to: CGPoint(x: p.x + dx, y: p.y - 40), control: CGPoint(x: p.x + dx * 0.5, y: p.y + up * 1.6))
+            c.run(.sequence([.group([.follow(path, asOffset: false, orientToPath: false, duration: 0.7),
+                                     .rotate(byAngle: .random(in: -6...6), duration: 0.7),
+                                     .sequence([.wait(forDuration: 0.45), .fadeOut(withDuration: 0.25)])]), .removeFromParent()]))
+        }
+    }
+
+    /// quick camera zoom-in and back
+    private func punch(_ amount: CGFloat) {
+        let base = cam.xScale
+        cam.run(.sequence([.scale(to: base * (1 - amount), duration: 0.08), .scale(to: base, duration: 0.25)]), withKey: "punch")
+    }
+
+    private func working(_ node: SKNode, kind: StationKind, busy: Bool, at p: CGPoint) {
+        switch kind {
+        case .furnace, .mixer:
+            if busy && node.childNode(withName: "heat") == nil {
+                let h = Self.glow(UIColor(red: 1, green: 0.45, blue: 0.1, alpha: 1), size: Self.cell * 2.2, alpha: 0)
+                h.name = "heat"
+                h.zPosition = -1
+                node.addChild(h)
+                h.run(.repeatForever(.sequence([.fadeAlpha(to: 0.85, duration: 0.25), .fadeAlpha(to: 0.55, duration: 0.25)])))
+                node.run(.sequence([.scale(to: 1.08, duration: 0.1), .scale(to: 1, duration: 0.15)]))
+            } else if !busy, let h = node.childNode(withName: "heat") {
+                h.name = nil
+                h.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
+            }
+        case .anvil, .jeweler, .coinpress, .polisher:
+            guard busy else { return }
+            node.run(.sequence([.scaleX(to: 1.06, y: 0.94, duration: 0.05), .scale(to: 1, duration: 0.1)]))
+            let ring = SKShapeNode(ellipseOf: CGSize(width: Self.cell * 0.6, height: Self.cell * 0.25))
+            ring.strokeColor = UIColor(red: 1, green: 0.86, blue: 0.55, alpha: 0.9)
+            ring.lineWidth = 5
+            ring.position = CGPoint(x: p.x, y: p.y + 6)
+            fxLayer.addChild(ring)
+            ring.run(.sequence([.group([.scale(to: 2.2, duration: 0.3), .fadeOut(withDuration: 0.3)]), .removeFromParent()]))
+            burst(at: CGPoint(x: p.x, y: p.y + 20), color: UIColor(red: 1, green: 0.75, blue: 0.25, alpha: 1), count: 7)
+        default: break
+        }
+    }
+
+    /// level won: gold rain over the board (the result card comes a moment later)
+    func celebrate() {
+        guard let tex = SpriteBank.shared.texture("coin_gold") else { return }
+        for i in 0..<36 {
+            let c = SKSpriteNode(texture: tex, size: CGSize(width: CGFloat.random(in: 26...44), height: 0))
+            c.size.height = c.size.width
+            c.position = CGPoint(x: .random(in: 0...size.width), y: size.height + 60)
+            c.zPosition = 60
+            fxLayer.addChild(c)
+            c.run(.sequence([.wait(forDuration: Double(i) * 0.025),
+                             .group([.moveBy(x: .random(in: -40...40), y: -size.height - 140, duration: .random(in: 0.8...1.3)),
+                                     .rotate(byAngle: .random(in: -8...8), duration: 1.2)]), .removeFromParent()]))
+        }
+        let flash = Self.glow(.white, size: max(size.width, size.height) * 1.6, alpha: 0)
+        flash.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        flash.zPosition = 59
+        fxLayer.addChild(flash)
+        flash.run(.sequence([.fadeAlpha(to: 0.45, duration: 0.12), .fadeOut(withDuration: 0.5), .removeFromParent()]))
+        shake(10)
+    }
+
+    /// Start: a wave of light runs from the sources along the belts
+    private func powerWave() {
+        let sources = level.stations.filter { $0.kind == .source }.map(\.cell)
+        for (c, v) in pieceNodes {
+            let d = sources.map { abs($0.x - c.x) + abs($0.y - c.y) }.min() ?? 0
+            let g = Self.glow(UIColor(red: 1, green: 0.9, blue: 0.55, alpha: 1), size: Self.cell * 1.4, alpha: 0)
+            g.position = v.2.position
+            g.zPosition = 1
+            fxLayer.addChild(g)
+            g.run(.sequence([.wait(forDuration: Double(d) * 0.06), .fadeAlpha(to: 0.8, duration: 0.08), .fadeOut(withDuration: 0.3), .removeFromParent()]))
+        }
+    }
+
+    // MARK: zoom (big boards)
+
+    override func didMove(to view: SKView) {
+        guard zoomEnabled, view.gestureRecognizers?.isEmpty ?? true else { return }
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(onPinch(_:)))
+        pinch.cancelsTouchesInView = false
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(onPan(_:)))
+        pan.minimumNumberOfTouches = 2
+        pan.cancelsTouchesInView = false
+        view.addGestureRecognizer(pinch)
+        view.addGestureRecognizer(pan)
+    }
+
+    @objc private func onPinch(_ g: UIPinchGestureRecognizer) {
+        touchStart = nil
+        let s = min(1, max(0.5, cam.xScale / g.scale))
+        cam.setScale(s)
+        g.scale = 1
+        clampCamera()
+    }
+
+    @objc private func onPan(_ g: UIPanGestureRecognizer) {
+        touchStart = nil
+        guard let v = view else { return }
+        let t = g.translation(in: v)
+        let k = size.width / max(1, v.bounds.width) * cam.xScale
+        camBase = CGPoint(x: camBase.x - t.x * k, y: camBase.y + t.y * k)
+        g.setTranslation(.zero, in: v)
+        clampCamera()
+    }
+
+    private func clampCamera() {
+        let halfW = size.width * cam.xScale / 2, halfH = size.height * cam.yScale / 2
+        camBase.x = min(max(camBase.x, halfW), size.width - halfW)
+        camBase.y = min(max(camBase.y, halfH), size.height - halfH)
+        cam.position = camBase
     }
 
     // MARK: preview & hint

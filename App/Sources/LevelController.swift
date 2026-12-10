@@ -144,6 +144,7 @@ final class LevelController: ObservableObject {
         delivered = [:]
         scene.showPreview([])
         scene.clearItems()
+        scene.setBuilding(false)
         scene.setBeltsMoving(true, tick: tickDuration)
         Haptics.shared.medium()
         Sound.shared.play(.start)
@@ -164,6 +165,18 @@ final class LevelController: ObservableObject {
 
     private func finished() {
         scene.setBeltsMoving(false)
+        if case .won = session.phase {
+            scene.celebrate()
+            Sound.shared.play(.win)
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard let self, case .won = self.session.phase else { return }
+                self.phase = self.session.phase
+                if case .won(let stars) = self.phase { GameStore.shared.levelWon(self.number, stars: stars) }
+                Haptics.shared.success()
+            }
+            return
+        }
         phase = session.phase
         switch phase {
         case .won(let stars):
@@ -188,6 +201,7 @@ final class LevelController: ObservableObject {
         delivered = [:]
         scene.clearItems()
         scene.setBeltsMoving(false)
+        scene.setBuilding(true)
         boardChanged()
     }
 

@@ -95,8 +95,6 @@ private struct LevelContent: View {
     private var board: some View {
         SpriteView(scene: c.scene, options: [.allowsTransparency])
             .aspectRatio(CGFloat(c.level.w) / CGFloat(c.level.h), contentMode: .fit)
-            .padding(ui.s(8))
-            .background(KitBackground(art: .frame))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .layoutPriority(-1)
     }
