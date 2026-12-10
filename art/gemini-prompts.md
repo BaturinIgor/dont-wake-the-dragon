@@ -12,7 +12,7 @@
 
 **Порядок:** сначала 1, 2, 6, 7, 8, 9, 10, 15, 19, 27, 31 и 37–39, с ними я соберу играбельный прототип. Потом остальные мастер-кадры (22–30), потом всё по порядку номеров.
 
-Всего промптов: 194.
+Всего промптов: 210 (1–194, 200–215 и доделки).
 
 ## Часть 1. Предметы на ленте
 
@@ -1912,5 +1912,154 @@ BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gr
 ```
 STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached UI kit. No text, no letters, no watermark, no frame.
 Sprite sheet of 4 game UI badges in a 2x2 grid, each badge BIG and filling most of its cell, 1024x1024: 1) round red notification dot with a thick dark outline and a white shine highlight; 2) round red badge with an empty white center circle (for a number); 3) golden star badge; 4) green round badge with a white check mark.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+
+## Часть 15. «Поле 2.0»: живое поле, эффекты, карта
+
+**Порядок:** сначала 200 (пол пещеры), 205, 206, 207, 208, потом 94–99 (дракон-малыш: дыхание, приоткрытый глаз, злой, довольный, ест), 65–67 (кузнец бьёт молотом), 72–73 (шахтёр), 82 (смазчик), 159 (вагонетка), 163 (плавильня), 215 (наковальня), затем 209–214, потом остальные полы 201–204.
+
+### 200. Пол игрового поля: Пещера (новый чат + прикрепи bg_cave.png и raw_dragon.png)
+Сохрани как: `board_cave.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Top-down floor texture for the puzzle board of a mobile game, viewed STRAIGHT DOWN (no perspective, no walls). Aspect ratio 3:4 (portrait), 1536x2048. warm stone cave floor: large worn flagstones of slate grey, thin gold veins in the cracks, a few small glowing lava cracks near the edges, scattered pebbles and gold dust. The floor must look like ONE continuous hand-painted surface, NOT a grid of identical tiles: no visible square grid, no repeating pattern, stones of different sizes. Keep it calm and slightly darker in the centre so belts and items placed on top stay readable; richer details and darker vignette only near the outer 10% of the edges. No characters, no objects taller than pebbles, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 201. Пол игрового поля: Вулкан (новый чат + прикрепи bg_volcano.png и raw_dragon.png)
+Сохрани как: `board_volcano.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Top-down floor texture for the puzzle board of a mobile game, viewed STRAIGHT DOWN (no perspective, no walls). Aspect ratio 3:4 (portrait), 1536x2048. dark basalt hexagon floor with glowing orange lava seams between the stones, warm red glow, ash dust. The floor must look like ONE continuous hand-painted surface, NOT a grid of identical tiles: no visible square grid, no repeating pattern, stones of different sizes. Keep it calm and slightly darker in the centre so belts and items placed on top stay readable; richer details and darker vignette only near the outer 10% of the edges. No characters, no objects taller than pebbles, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 202. Пол игрового поля: Ледник (новый чат + прикрепи bg_ice.png и raw_dragon.png)
+Сохрани как: `board_ice.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Top-down floor texture for the puzzle board of a mobile game, viewed STRAIGHT DOWN (no perspective, no walls). Aspect ratio 3:4 (portrait), 1536x2048. frozen cave floor: pale blue ice slabs with frost patterns over dark stone, little snow drifts at the edges, cold blue light. The floor must look like ONE continuous hand-painted surface, NOT a grid of identical tiles: no visible square grid, no repeating pattern, stones of different sizes. Keep it calm and slightly darker in the centre so belts and items placed on top stay readable; richer details and darker vignette only near the outer 10% of the edges. No characters, no objects taller than pebbles, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 203. Пол игрового поля: Подземное озеро (новый чат + прикрепи bg_lake.png и raw_dragon.png)
+Сохрани как: `board_lake.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Top-down floor texture for the puzzle board of a mobile game, viewed STRAIGHT DOWN (no perspective, no walls). Aspect ratio 3:4 (portrait), 1536x2048. wet mossy cave floor: dark teal-green stone tiles with moss in the cracks, small puddles reflecting light, glowing blue mushrooms at the edges. The floor must look like ONE continuous hand-painted surface, NOT a grid of identical tiles: no visible square grid, no repeating pattern, stones of different sizes. Keep it calm and slightly darker in the centre so belts and items placed on top stay readable; richer details and darker vignette only near the outer 10% of the edges. No characters, no objects taller than pebbles, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 204. Пол игрового поля: Небесный замок (новый чат + прикрепи bg_sky.png и raw_dragon.png)
+Сохрани как: `board_sky.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Top-down floor texture for the puzzle board of a mobile game, viewed STRAIGHT DOWN (no perspective, no walls). Aspect ratio 3:4 (portrait), 1536x2048. marble and gold castle floor in the clouds: white marble tiles with thin gold inlay lines, soft sky-blue light, wisps of cloud at the edges. The floor must look like ONE continuous hand-painted surface, NOT a grid of identical tiles: no visible square grid, no repeating pattern, stones of different sizes. Keep it calm and slightly darker in the centre so belts and items placed on top stay readable; richer details and darker vignette only near the outer 10% of the edges. No characters, no objects taller than pebbles, no conveyor belts, no buildings.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 205. Рамка игрового поля (новый чат + прикрепи raw_dragon.png и board_cave.png)
+Сохрани как: `board_frame.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+A rectangular frame that surrounds the puzzle board, seen straight from above: thick carved dark stone rim with gold trim and small gold rivets, a little gold coin pile and a small crystal on two corners, glowing lava crack along the bottom edge. Portrait 3:4, 1536x2048. The rim is about 6% of the width on every side, the WHOLE INSIDE of the frame is empty. Corners are decorated, the straight sides are plain and uniform so they can be stretched.
+BACKGROUND: the empty inside of the frame and everything outside it is solid flat pure magenta #FF00FF. No gradient, no shadow on the background. Do not use pink or purple colors inside the frame.
+```
+
+### 206. Полотно ленты (бесшовная полоса) (новый чат + прикрепи raw_dragon.png и belts_top.png)
+Сохрани как: `belt_strip.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+A perfectly seamless, tileable strip of conveyor belt seen STRAIGHT FROM ABOVE, running HORIZONTALLY from the left edge to the right edge of the image: dark rubber tread with raised horizontal ribs every 32 pixels, polished steel side rails with small brass rivets at top and bottom, a subtle highlight on the rails. Image 1024x256; the belt fills the full height; the left and right edges must match exactly so copies placed side by side join without a seam. No arrows, no chevrons, no rollers visible, no shadows outside the belt.
+No magenta: the belt fills the whole image.
+```
+
+### 207. Клетки поля и подсветка (новый чат + прикрепи raw_dragon.png и board_cave.png)
+Сохрани как: `board_slots.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Sprite sheet: 8 square overlay tiles in a 4x2 grid, each centered in its cell, all the same size, seen straight from above, 1024x512. In order: 1) empty build slot: a faint rounded square outline of small gold dots with soft glow, transparent middle; 2) the same slot glowing brightly gold (selected); 3) green glowing rounded square (good place); 4) red glowing rounded square with a small cross (can't place); 5) round gold pulse ring; 6) small stone pile that blocks a cell; 7) glowing tutorial target: gold ring with sparkles; 8) white hand pointer with index finger, cartoon, pointing down-left.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 208. Частицы и эффекты (новый чат + прикрепи raw_dragon.png)
+Сохрани как: `fx_particles.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Sprite sheet of 16 small particle and effect sprites for a mobile game in a 4x4 grid, each centered in its cell, all the same size, 1024x1024. In order: 1) four-point golden sparkle star; 2) round soft golden glow dot; 3) orange fire spark; 4) small grey-white smoke puff; 5) brown dust puff; 6) spinning gold coin seen edge-on (thin); 7) gold coin tilted 45 degrees; 8) small red ruby glint; 9) blue magic sparkle; 10) white shine streak (diagonal glint); 11) lava ember (glowing orange blob); 12) small 'Z' sleep bubble, light blue, puffy; 13) red angry puff (cartoon anger mark); 14) golden light ray burst (sun rays) round; 15) green check glint; 16) heart-shaped golden sparkle.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 209. Тревога дракона: глаза (новый чат + прикрепи raw_dragon.png и dragon_1_master.png)
+Сохрани как: `ui_dragon_eyes.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Sprite sheet: 4 icons in a 4x1 row, each centered, same size, 1024x256: big green dragon eye in a round dark stone socket with gold rim, in 4 states: 1) eye fully closed, calm, small 'z'; 2) eye one-third open, sleepy; 3) eye half open, worried, small sweat drop; 4) eye wide open, angry red glow, smoke puff.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 210. Заказы: табличка (новый чат + прикрепи raw_dragon.png и ui_kit.png)
+Сохрани как: `ui_order_tag.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+A single small hanging wooden order tag for showing a requested item and a counter: rounded wooden plank hanging from two short chains, an empty round parchment circle on the left for the item, an empty space on the right for numbers, gold corner caps. Wide 2:1, 768x384, centered, nothing else.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 211. Победа: лента-заголовок и лучи (новый чат + прикрепи raw_dragon.png и ui_kit.png)
+Сохрани как: `ui_victory.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Sprite sheet: 2 elements stacked vertically, each centered, 1024x1024. TOP: a wide red-and-gold festive ribbon banner for a title, with folded ends and small gold stars, the middle is EMPTY and flat (for text added later). BOTTOM: a round burst of soft golden light rays (sunburst) with a few sparkles, rays fading at the ends.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 212. Сундук открывается (3 кадра) (новый чат + прикрепи chest_gold.png)
+Сохрани как: `chest_gold_anim.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Edit the attached golden chest into a 3-frame sprite sheet in a 3x1 row, 1536x512, every frame the SAME size, position and angle as the attached chest: 1) lid closed, chest slightly squashed down (anticipation), small sparkles leaking from the lid gap; 2) lid half open, bright golden light beams shining up from inside; 3) lid fully open, the chest full of gold coins and gems, strong light beams and sparkles above it. Keep the exact chest design and colors.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 213. Карта: медальоны уровней (новый чат + прикрепи raw_dragon.png и ui_kit.png)
+Сохрани как: `map_nodes.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Sprite sheet: 6 round level medallions for a level map in a 3x2 grid, each centered, same size, 1024x683, carved and shiny, readable at 60 pixels. The CENTER of every medallion is an EMPTY flat area for a number. In order: 1) passed level: bronze-gold medallion with warm glow; 2) current level: big bright gold medallion with gem studs and a glowing aura; 3) locked level: dark grey stone medallion with a tiny padlock at the bottom; 4) hard level: gold medallion with a red gem border; 5) boss level: black-iron medallion with small dragon horns and red glow; 6) treasure level: medallion shaped like a chest lid with coins.
+BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
+```
+
+### 214. Карта: фон-тропа локации Пещера (новый чат + прикрепи bg_cave.png и raw_dragon.png)
+Сохрани как: `map_cave.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Vertical 9:16 map background for the level map, 1080x1920, seen from above: a winding sandy-gold path snakes from the bottom to the top through a warm stone cave, with a few small bridges over lava cracks, mine carts, torches, crystals, gold piles and tiny imp workers along the path. The path itself is clear and wide (about 12% of the width) with nothing on it, so round level markers can be placed on it later. Rich, detailed, cozy.
+Fill the whole image edge to edge, no magenta background.
+```
+
+### 215. Наковальня: работа (новый чат + прикрепи st_anvil.png)
+Сохрани как: `st_anvil_work.png`
+
+```
+STYLE: crisp 16-bit pixel art for a cozy mobile game, exactly like the attached reference image: chunky dark outlines, warm cave lighting from top-left, top-down 3/4 camera angle, palette of warm gold, deep reds, slate grey stone and glowing orange lava. No text, no letters, no watermark, no frame.
+Edit the attached anvil station. Keep the exact same size, position, angle and design. ONLY CHANGE: a glowing hot orange ingot lies on the anvil, bright sparks fly up, the metal glows.
 BACKGROUND: solid flat pure magenta #FF00FF everywhere behind the subject. No gradient, no floor, no shadow on the background. Do not use pink or purple colors inside the subject.
 ```
