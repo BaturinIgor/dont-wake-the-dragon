@@ -4,7 +4,7 @@ import HoardCore
 /// The puzzle board: floor, belts, stations and the items riding them.
 /// Uses Gemini sprites from SpriteBank where they exist and clean fallback shapes elsewhere.
 @MainActor
-final class BoardScene: SKScene {
+final class BoardScene: SKScene, UIGestureRecognizerDelegate {
     static let cell: CGFloat = 100
 
     var onTap: ((Cell) -> Void)?
@@ -498,8 +498,14 @@ final class BoardScene: SKScene {
     }
 
     func shake(_ amount: CGFloat = 8) {
-        let a = SKAction.sequence((0..<6).map { i -> SKAction in
-            SKAction.moveBy(x: i % 2 == 0 ? amount : -amount, y: i % 3 == 0 ? amount * 0.5 : -amount * 0.5, duration: 0.03) } + [.move(to: camBase, duration: 0.04)])
+        var steps: [SKAction] = []
+        for i in 0..<6 {
+            let dx: CGFloat = i % 2 == 0 ? amount : -amount
+            let dy: CGFloat = i % 3 == 0 ? amount * 0.5 : -amount * 0.5
+            steps.append(SKAction.moveBy(x: dx, y: dy, duration: 0.03))
+        }
+        steps.append(SKAction.move(to: camBase, duration: 0.04))
+        let a = SKAction.sequence(steps)
         cam.run(a, withKey: "shake")
     }
 
@@ -572,9 +578,10 @@ final class BoardScene: SKScene {
             let path = CGMutablePath()
             path.move(to: p)
             path.addQuadCurve(to: CGPoint(x: p.x + dx, y: p.y - 40), control: CGPoint(x: p.x + dx * 0.5, y: p.y + up * 1.6))
-            c.run(.sequence([.group([.follow(path, asOffset: false, orientToPath: false, duration: 0.7),
-                                     .rotate(byAngle: .random(in: -6...6), duration: 0.7),
-                                     .sequence([.wait(forDuration: 0.45), .fadeOut(withDuration: 0.25)])]), .removeFromParent()]))
+            let fly = SKAction.follow(path, asOffset: false, orientToPath: false, duration: 0.7)
+            let spin = SKAction.rotate(byAngle: CGFloat.random(in: -6...6), duration: 0.7)
+            let fade = SKAction.sequence([SKAction.wait(forDuration: 0.45), SKAction.fadeOut(withDuration: 0.25)])
+            c.run(SKAction.sequence([SKAction.group([fly, spin, fade]), SKAction.removeFromParent()]))
         }
     }
 
@@ -621,9 +628,13 @@ final class BoardScene: SKScene {
             c.position = CGPoint(x: .random(in: 0...size.width), y: size.height + 60)
             c.zPosition = 60
             fxLayer.addChild(c)
-            c.run(.sequence([.wait(forDuration: Double(i) * 0.025),
-                             .group([.moveBy(x: .random(in: -40...40), y: -size.height - 140, duration: .random(in: 0.8...1.3)),
-                                     .rotate(byAngle: .random(in: -8...8), duration: 1.2)]), .removeFromParent()]))
+            let fallX = CGFloat.random(in: -40...40)
+            let fallY: CGFloat = -size.height - 140
+            let fallT = TimeInterval.random(in: 0.8...1.3)
+            let spin = CGFloat.random(in: -8...8)
+            let fall = SKAction.group([SKAction.moveBy(x: fallX, y: fallY, duration: fallT),
+                                       SKAction.rotate(byAngle: spin, duration: 1.2)])
+            c.run(SKAction.sequence([SKAction.wait(forDuration: Double(i) * 0.025), fall, SKAction.removeFromParent()]))
         }
         let flash = Self.glow(.white, size: max(size.width, size.height) * 1.6, alpha: 0)
         flash.position = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -653,11 +664,26 @@ final class BoardScene: SKScene {
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(onPinch(_:)))
         pinch.cancelsTouchesInView = false
         let pan = UIPanGestureRecognizer(target: self, action: #selector(onPan(_:)))
-        pan.minimumNumberOfTouches = 2
+        pan.maximumNumberOfTouches = 2
         pan.cancelsTouchesInView = false
+        pan.delegate = self
+        pinch.delegate = self
+
         view.addGestureRecognizer(pinch)
         view.addGestureRecognizer(pan)
     }
+
+    /// One finger drags the map, except when it starts on the player's own piece (that drags the piece).
+    /// A tap still places pieces, so building never happens by accident while scrolling.
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard let pan = g as? UIPanGestureRecognizer, pan.numberOfTouches < 2, let v = view else { return true }
+        if cam.xScale > 0.99 { return false }       // nothing to scroll when the whole board is visible
+        let p = convertPoint(fromView: pan.location(in: v))
+        if let c = cell(at: p), let node = pieceNodes[c], !node.1 { return false }
+        return true
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
 
     @objc private func onPinch(_ g: UIPinchGestureRecognizer) {
         touchStart = nil

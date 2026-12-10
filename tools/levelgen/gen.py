@@ -9,6 +9,15 @@ from solver import Solver
 
 W, H = 6, 9
 
+
+def dims(n):
+    """board grows with the game: small and readable first, big puzzles later"""
+    if n <= 10: return 5, 7
+    if n <= 40: return 6, 8
+    if n <= 120: return 6, 9
+    if n <= 300: return 7, 10
+    return 7, 11
+
 FURNACE = {"gold_nugget": "ingot_gold", "silver_ore": "ingot_silver", "iron_ore": "ingot_iron", "copper_ore": "ingot_copper"}
 ANVIL = {"ingot_gold": ["coin_gold", "crown", "goblet", "bracelet", "key_gold"],
          "ingot_silver": ["coin_silver", "tiara"], "ingot_iron": ["nails", "sword", "shield"],
@@ -40,14 +49,18 @@ TIER_START = [1, 11, 31, 61, 91, 121, 151, 201, 251]
 
 
 def difficulty(n):
-    """saw-tooth: number of removed pieces. Grows with n, dips for 3 levels after a new mechanic."""
-    base = 1 + min(6, (n - 1) // 7)
+    """saw-tooth: number of removed pieces. Grows all game long, dips after a new mechanic,
+    every 5th level is hard, every 10th is a boss."""
+    if n <= 20: base = 1 + (n - 1) // 5                 # 1..4
+    elif n <= 100: base = 4 + (n - 21) // 20            # 4..7
+    elif n <= 300: base = 7 + (n - 101) // 50           # 7..10
+    else: base = 10 + min(2, (n - 301) // 100)          # 10..12
     start = max(t for t in TIER_START if t <= n)
     if n - start < 3 and n > 10:
-        base = max(1, base - 2)     # a new mechanic is introduced gently
-    if n % 10 == 0: base += 2       # boss order
-    elif n % 5 == 0: base += 1      # hard level
-    return min(base, 9)
+        base = max(2, base - 3)     # a new mechanic is introduced gently
+    if n % 10 == 0: base += 4 if n > 100 else 2         # boss
+    elif n % 5 == 0: base += 2 if n > 100 else 1        # hard level
+    return min(base, 16)
 
 
 class Board:
@@ -141,6 +154,8 @@ class Board:
 
 
 def make_level(n, seed):
+    global W, H
+    W, H = dims(n)
     r = random.Random(seed)
     T = tier(n)
     for attempt in range(400):
@@ -151,8 +166,8 @@ def make_level(n, seed):
         ok = True
         def src(x, y, d, items, interval=2, delay=0):
             return b.add_station(x, y, {"kind": "source", "dir": d, "emit": items, "interval": interval, "delay": delay})
-        k = 3 + n // 40 + (2 if n % 10 == 0 else 0)
-        k = min(k, 8)
+        k = 3 + n // 60 + (2 if n % 10 == 0 else 0)
+        k = min(k, 9)
         sx = r.randrange(W)
         if T == "raw":
             item = RAW[min(n // 4, 3)] if n > 3 else "gold_nugget"
@@ -291,7 +306,7 @@ def make_level(n, seed):
         for c in removed:
             t = full[c][0]
             inv[t] = inv.get(t, 0) + 1
-        spare = 1 if n % 5 == 0 else 0
+        spare = (1 if n % 5 == 0 else 0) + (1 if n > 60 else 0) + (1 if n > 200 and n % 3 == 0 else 0)
         if spare:
             inv["belt"] = inv.get("belt", 0) + spare
         fixed = [{"x": x, "y": y, "t": t, "dir": d} for (x, y), (t, d) in sorted(full.items()) if (x, y) not in removed]
@@ -302,7 +317,7 @@ def make_level(n, seed):
         lv = Level(lvd)
         if Sim(lv, {}).run().won():
             continue
-        par, sol, capped = Solver(lv).solve()
+        par, sol, capped = Solver(lv, max_nodes=250000).solve()
         if par is None or capped:
             continue
         lvd["par"] = par
