@@ -77,7 +77,7 @@ struct LevelView: View {
             }
             Button(action: { c.boosterExtraBelt() }) {
                 VStack(spacing: 2) {
-                    Image(systemName: "plus.circle.fill").font(.system(size: 24, weight: .bold)).foregroundColor(Color(Palette.good))
+                    GameIcon(sf: "plus.circle.fill", size: 24).foregroundColor(Color(Palette.good))
                     Text(L10n.t("booster.extraBelt")).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(.white)
                     Text("\(GameStore.shared.state.boosters["extraBelt"] ?? 0)").font(.system(size: 11, weight: .heavy, design: .rounded))
                         .foregroundColor(Color(Palette.gold))
@@ -91,7 +91,7 @@ struct LevelView: View {
             VStack(spacing: 0) {
                 HStack(spacing: 3) {
                     ForEach(0..<3, id: \.self) { _ in
-                        Image(systemName: "star.fill").font(.system(size: 11)).foregroundColor(Color(Palette.gold))
+                        GameIcon(sf: "star.fill", size: 11).foregroundColor(Color(Palette.gold))
                     }
                 }
                 Text("≤ \(c.level.par)").font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundColor(.white)
@@ -220,10 +220,10 @@ struct PieceButton: View {
         Button(action: action) {
             ZStack(alignment: .topTrailing) {
                 VStack(spacing: 2) {
-                    if let img = SpriteBank.shared.image("icon_" + type.rawValue, group: "ui") {
+                    if let img = SpriteBank.shared.image(type == .belt ? "belt_straight" : "belt_" + type.rawValue, group: "belts") {
                         Image(uiImage: img).resizable().scaledToFit().frame(width: 40, height: 40)
                     } else {
-                        Image(systemName: symbol).font(.system(size: 26, weight: .heavy)).foregroundColor(Color(Palette.arrow))
+                        GameIcon(sf: symbol, size: 26).foregroundColor(Color(Palette.arrow))
                             .frame(width: 40, height: 40)
                     }
                     Text(L10n.t(type.rawValue)).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(.white)
@@ -250,8 +250,7 @@ struct RoundIconButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: { Haptics.shared.tap(); action() }) {
-            Image(systemName: system)
-                .font(.system(size: 20, weight: .heavy))
+            GameIcon(sf: system, size: 20)
                 .foregroundColor(.white)
                 .frame(width: 52, height: 52)
                 .background(Circle().fill(Color.black.opacity(0.4)))

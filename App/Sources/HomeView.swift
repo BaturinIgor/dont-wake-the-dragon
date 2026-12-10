@@ -87,8 +87,8 @@ struct ResourceBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            chip(icon: "coin_gold", system: "circle.fill", color: Color(Palette.gold), text: shortNumber(store.state.gold))
-            chip(icon: "ruby", system: "diamond.fill", color: .pink, text: "\(store.state.gems)")
+            chip(icon: nil, system: "circle.fill", color: Color(Palette.gold), text: shortNumber(store.state.gold))
+            chip(icon: nil, system: "diamond.fill", color: .pink, text: "\(store.state.gems)")
             chip(icon: nil, system: "heart.fill", color: Color(Palette.danger), text: livesText)
         }
         .padding(.horizontal, 12)
@@ -105,7 +105,7 @@ struct ResourceBar: View {
             if let i = icon, SpriteBank.shared.image(i) != nil {
                 ItemIcon(id: i).frame(width: 24, height: 24)
             } else {
-                Image(systemName: system).foregroundColor(color).font(.system(size: 16, weight: .bold))
+                GameIcon(sf: system, size: 16).foregroundColor(color)
             }
             Text(text).font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundColor(.white).monospacedDigit()
         }
@@ -137,7 +137,7 @@ struct HomeView: View {
                 Spacer(minLength: 0)
                 playButton
                 HStack(spacing: 12) {
-                    tab("cave", "mountain.2.fill", badge: store.pendingGold >= 1 ? shortNumber(store.pendingGold) : nil) { onScreen(.cave) }
+                    tab("cave", "hammer.fill", badge: store.pendingGold >= 1 ? shortNumber(store.pendingGold) : nil) { onScreen(.cave) }
                     tab("album", "book.closed.fill", badge: nil) { onScreen(.album) }
                     tab("daily", "calendar", badge: store.meta.loginRewardAvailable(store.state) ? "!" : nil) { onScreen(.daily) }
                     tab("levels", "square.grid.3x3.fill", badge: nil, action: onList)
@@ -153,7 +153,7 @@ struct HomeView: View {
         Button(action: { Haptics.shared.tap(); action() }) {
             ZStack(alignment: .topTrailing) {
                 VStack(spacing: 4) {
-                    Image(systemName: system).font(.system(size: 24, weight: .bold)).foregroundColor(Color(Palette.arrow))
+                    GameIcon(sf: system, size: 24).foregroundColor(Color(Palette.arrow))
                     Text(L10n.t(key)).font(.system(size: 12, weight: .bold, design: .rounded)).foregroundColor(.white)
                 }
                 .frame(maxWidth: .infinity, minHeight: 66)
@@ -343,7 +343,7 @@ struct CaveView: View {
         if let img = SpriteBank.shared.image("imp_\(role)_master", group: "imps") {
             Image(uiImage: img).resizable().scaledToFit().padding(3)
         } else {
-            Image(systemName: "hammer.fill").font(.system(size: 26)).foregroundColor(Color(Palette.arrow))
+            GameIcon(sf: "hammer.fill", size: 26).foregroundColor(Color(Palette.arrow))
         }
     }
 
@@ -460,7 +460,7 @@ struct DailyView: View {
                     let past = d < loginIndex || (d == loginIndex && !store.meta.loginRewardAvailable(store.state))
                     VStack(spacing: 2) {
                         Text("\(d + 1)").font(.system(size: 11, weight: .bold, design: .rounded))
-                        Image(systemName: d == 6 ? "gift.fill" : "diamond.fill").font(.system(size: 14))
+                        GameIcon(sf: d == 6 ? "gift.fill" : "diamond.fill", size: 14)
                         Text("\(store.meta.cfg.gemsDailyLogin[d])").font(.system(size: 11, weight: .heavy, design: .rounded))
                     }
                     .foregroundColor(past ? .white.opacity(0.35) : .white)
@@ -626,7 +626,7 @@ struct LevelListView: View {
                 Text("\(n)").font(.system(size: 18, weight: .heavy, design: .rounded))
                 HStack(spacing: 1) {
                     ForEach(0..<3, id: \.self) { i in
-                        Image(systemName: "star.fill").font(.system(size: 8))
+                        GameIcon(sf: "star.fill", size: 8)
                             .foregroundColor(i < got ? Color(Palette.gold) : .white.opacity(0.2))
                     }
                 }

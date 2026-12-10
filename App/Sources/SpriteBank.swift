@@ -96,3 +96,31 @@ enum StationArt {
         }
     }
 }
+
+import SwiftUI
+
+/// Gemini UI icon for an SF Symbol name used in the code; falls back to the symbol itself.
+struct GameIcon: View {
+    let sf: String
+    let size: CGFloat
+
+    static let map: [String: String] = [
+        "circle.fill": "icon_gold", "diamond.fill": "icon_gem", "heart.fill": "icon_heart",
+        "star.fill": "icon_star", "gift.fill": "icon_gift", "book.closed.fill": "icon_album",
+        "calendar": "icon_gift", "square.grid.3x3.fill": "icon_map", "mountain.2.fill": "icon_shop",
+        "arrow.uturn.backward": "icon_undo", "lightbulb.fill": "icon_hint", "plus.circle.fill": "icon_add_belt",
+        "hammer.fill": "icon_shop", "gearshape.fill": "icon_settings", "play.fill": "icon_play",
+        "pause.fill": "icon_pause", "play.rectangle.fill": "icon_video", "moon.zzz.fill": "icon_sleep_potion",
+        "shippingbox.fill": "icon_chest_key", "trophy.fill": "icon_trophy", "bolt.fill": "icon_energy",
+        "clock.fill": "icon_clock", "flame.fill": "icon_streak", "crown.fill": "icon_vip",
+    ]
+
+    var body: some View {
+        if let n = Self.map[sf], let img = SpriteBank.shared.image(n, group: "ui") {
+            Image(uiImage: img).resizable().interpolation(.medium).scaledToFit()
+                .frame(width: size * 1.35, height: size * 1.35)
+        } else {
+            Image(systemName: sf).font(.system(size: size, weight: .bold))
+        }
+    }
+}
